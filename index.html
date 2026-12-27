@@ -483,7 +483,7 @@ function loadOrders(){
   if(data&&data.length)$("myOrders").innerHTML=data.map(function(o){
    return '<div class="person"><span>🔔 <b>'+esc(o.acheteur)+'</b> a commandé <b>'+esc(o.article)+'</b><br><span class="small">Quantité : '+o.quantite+' - Total : '+money(o.total)+'</span></span></div>';
   }).join("");
- if(data)data.forEach(function(o){$("myOrders").innerHTML+='<div style="text-align:center;margin:10px"><b>Ticket '+esc(o.nom_client||"")+'</b><br><img style="width:180px;background:#fff;padding:8px;border-radius:12px" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent("CONNEXIA|"+o.id+"|"+(o.nom_client||"")+"|Qte "+o.quantite)+'"><br><span class="small">A envoyer seulement apres paiement</span></div>';});
+ if(data)data.forEach(function(o){$("myOrders").innerHTML+='<div style="text-align:center;margin:10px"><b>Ticket '+esc(o.acheteur||"")+'</b><br><img style="width:180px;background:#fff;padding:8px;border-radius:12px" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent("CONNEXIA|"+o.id+"|"+(o.acheteur||"")+"|Qte "+o.quantite)+'"><br><span class="small">A envoyer seulement apres paiement</span></div>';});
  }).catch(function(){});
 }
 applyFormType("evenement");
