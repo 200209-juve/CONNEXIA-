@@ -278,7 +278,7 @@ function load(){
 }
 function render(){
  var q=$("search").value.toLowerCase(),c=$("city").value;
- var rows=items.filter(function(x){return x.type===currentType&&(!c||x.ville===c)&&(!q||JSON.stringify(x).toLowerCase().indexOf(q)>=0);});
+ var rows=items.filter(function(x){return(q|| x.type===currentType)&&(q||!c||x.ville===c)&&(!q||JSON.stringify(x).toLowerCase().indexOf(q)>=0);});
  $("empty").textContent=rows.length?"":"Aucune publication validée dans cette rubrique pour le moment. Sois le premier à publier.";
  $("list").innerHTML=rows.map(function(x){
   var cap=x.type==="produit"?"Stock":(x.type==="evenement"||x.type==="conference")?"Places":"Capacité";
