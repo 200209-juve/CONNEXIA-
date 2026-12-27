@@ -492,6 +492,7 @@ setInterval(load,30000);
 loadMe();
 setInterval(function(){if(chatWith)loadMsgs();if(session)loadFriends();},5000);
 setInterval(loadOrders,30000);
+var _p=new URLSearchParams(location.search);if(_p.get("ticket")){document.body.innerHTML='<div style="text-align:center;padding:40px;font-family:sans-serif"><h2>🎟️ CONNEXIA</h2><img src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent("CONNEXIA|"+_p.get("ticket")+"|"+_p.get("n")+"|"+_p.get("q"))+'"><h3>'+_p.get("n")+'</h3><p>'+_p.get("q")+' place(s)</p><p>'+(_p.get("e")||"")+'</p></div>';}
 </script>
 <script src="manage.js"></script>
  <script src="edit.js"></script>
