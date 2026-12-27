@@ -484,7 +484,7 @@ function loadOrders(){
    return '<div class="person"><span>🔔 <b>'+esc(o.acheteur)+'</b> a commandé <b>'+esc(o.article)+'</b><br><span class="small">Quantité : '+o.quantite+' - Total : '+money(o.total)+'</span></span></div>';
   }).join("");
  if(data)data.forEach(function(o){$("myOrders").innerHTML+='<div style="text-align:center;margin:10px"><b>Ticket '+esc(o.acheteur||"")+'</b><br><img style="width:180px;background:#fff;padding:8px;border-radius:12px" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent("CONNEXIA|"+o.id+"|"+(o.acheteur||"")+"|Qte "+o.quantite)+'"><br><span class="small">A envoyer seulement apres paiement</span></div>';});
-  data.forEach(o=>{document.getElementById("myOrders").innerHTML+='<p><a href="'+location.origin+location.pathname+'?ticket='+o.id+'&n='+encodeURIComponent(o.acheteur)+'&q='+o.quantite+'&e='+encodeURIComponent(o.titre)+'">🔗 Lien ticket '+o.acheteur+'</a></p>';});
+  data.forEach(o=>{document.getElementById("myOrders").innerHTML+='<p><a href="'+location.origin+location.pathname+'?ticket='+o.id+'&n='+encodeURIComponent(o.acheteur)+'&q='+o.quantite+'&e='+encodeURIComponent(o.article)+'">🔗 Lien ticket '+o.acheteur+'</a></p>';});
  }).catch(function(){});
 }
 applyFormType("evenement");
