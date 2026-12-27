@@ -48,7 +48,7 @@ window.loadMyPubs=function(){
     if(!myPubs.length){$("myPubs").innerHTML='<p class="small">Aucune publication liée à ton compte pour le moment. Publie quelque chose en étant connecté, elle apparaîtra ici.</p>';return;}
     $("myPubs").innerHTML=myPubs.map(function(p,i){
       return '<div class="person" style="display:block">'
-      +'<b>'+esc(p.nom)+'</b> <span class="small">('+esc(p.status||"")+")</span><br>"
+      +'<b>'+esc(p.nom)+'</b> <span class="small">('+esc(p.status==="approved"?"✅ Validée":"⏳ En attente")+")</span><br>"
       +'<span class="small">'+esc(p.ville||"")+" "+esc(p.lieu||"")+" "+esc(p.date_event||"")+" "+esc(p.heure||"")+"</span><br>"
       +'<button class="alt" style="width:auto;padding:8px 14px" onclick="toggleEdit('+i+')">✏️ Modifier</button>'
       +'<button class="alt" style="width:auto;padding:8px 14px;background:#c0392b;color:#fff;margin-left:6px" onclick="delPub(\''+p.id+'\')">🗑️ Supprimer</button>'
