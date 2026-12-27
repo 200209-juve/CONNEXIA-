@@ -278,7 +278,7 @@ function load(){
  .catch(function(e){$("empty").textContent="Impossible de charger : "+e.message+" Recharge la page.";});
 }
 function render(){
- var q=$("search").value.toLowerCase(),c=$("city").value;
+ var q=$("search").value.toLowerCase().trim().split(' ')[0],c=$("city").value;
  var rows=items.filter(function(x){return(q|| x.type===currentType)&&(q||!c||x.ville===c)&&(!q||JSON.stringify(x).toLowerCase().indexOf(q)>=0);});
  $("empty").textContent=rows.length?"":"Aucune publication validée dans cette rubrique pour le moment. Sois le premier à publier.";
  $("list").innerHTML=rows.map(function(x){
