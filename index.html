@@ -307,7 +307,8 @@ function buy(id){
  var payText="Bonjour CONNEXIA, je veux réserver et payer.\n\nArticle : "+x.nom+"\nTicket : "+ticket+"\nQuantité : "+qty+"\nDate : "+(x.date_event||"")+"\nTotal : "+total.toLocaleString("fr-FR")+" FCFA\nMon nom : "+name+"\nWhatsApp vendeur : "+(x.whatsapp||"")+"\nJe paie sur le +229 01 51 58 90 91.";
  var notifyText="Bonjour, je suis "+name+". Je viens de commander sur CONNEXIA : "+x.nom+", quantité "+qty+", total "+total.toLocaleString("fr-FR")+" FCFA. Je paie CONNEXIA, ils te reverseront ta part.";
  $("buyText").textContent=x.nom+" - Quantité : "+qty+" - Total : "+total.toLocaleString("fr-FR")+" FCFA. Fais les 2 étapes.";
- var code="CNX-"+Date.now().toString(36).toUpperCase();$("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(code+" | "+x.nom+" | "+name+" | Qte "+qty+" | "+total+" FCFA");
+ $("qrImg").style.display="none";var code="CNX-"+Date.now().toString(36).toUpperCase();$("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(code+" | "+x.nom+" | "+name+" | Qte "+qty+" | "+total+" FCFA");
+ payText+=" Code: "+code;notifyText+=" Code: "+code;
  $("payBtn").onclick=function(){window.open("https://wa.me/"+CONNEXIA_WA+"?text="+encodeURIComponent(payText),"_blank");};
  $("notifyBtn").onclick=function(){window.open("https://wa.me/"+cleanTel(x.whatsapp)+"?text="+encodeURIComponent(notifyText),"_blank");};
  $("buyModal").style.display="grid";
