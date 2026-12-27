@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONNEXIA | Événements, lieux et marketplace au Bénin</title>
+<link rel="icon" href="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg">
+<meta property="og:title" content="CONNEXIA">
+<meta property="og:description" content="Les meilleurs événements et opportunités du Bénin, au même endroit.">
+<meta property="og:image" content="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{margin:0;background:#f7f4ff;color:#1d1038}
+header{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(10px);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 20px #6d28d922}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:2px;font-size:20px}
+.logo img{height:52px;width:auto}
+.publishBtn{width:auto;padding:12px 14px}
+.hero{background:radial-gradient(circle at top right,#a855f7,transparent 35%),linear-gradient(135deg,#4c1d95,#7c3aed);color:white;padding:50px 20px;text-align:center}
+.hero img{width:170px;height:auto;background:white;border-radius:24px;padding:10px;margin-bottom:18px;box-shadow:0 10px 35px #0006}
+.hero h1{font-size:42px;line-height:1.05;margin:0 auto 14px;max-width:760px}
+.hero p{font-size:18px;opacity:.92;max-width:650px;margin:auto}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 50px}
+.searchBox{background:white;padding:14px;border-radius:22px;box-shadow:0 10px 35px #6d28d922;margin-top:-34px;position:relative}
+input,select,textarea,button{width:100%;padding:14px;margin:6px 0;border:1px solid #ddd0ff;border-radius:14px;font-size:16px;background:white}
+label{font-size:14px;font-weight:700;color:#5b21b6;display:block;margin-top:12px}
+button{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border:0;font-weight:800;cursor:pointer}
+button.alt{background:white;color:#6d28d9;border:2px solid #6d28d9}
+button:disabled{opacity:.6}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}
+.tabs button{background:white;color:#5b21b6;border:2px solid #e4d9ff;padding:16px 8px}
+.tabs button.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border-color:transparent}
+.typeChoice{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.typeChoice button{background:#f3efff;color:#5b21b6;border:2px solid #e4d9ff;padding:16px 8px}
+.typeChoice button.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border-color:transparent}
+h2{font-size:28px;margin:8px 0}
+h3{margin:20px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px}
+.card{background:white;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px #2e10651f}
+.card img,.noimg{width:100%;height:205px;object-fit:cover;background:linear-gradient(135deg,#7c3aed,#4c1d95)}
+.noimg{display:grid;place-items:center;color:white;font-size:42px;font-weight:900}
+.cardBody{padding:18px}
+.badge{display:inline-block;background:#ede9fe;color:#5b21b6;padding:6px 10px;border-radius:99px;font-size:13px;font-weight:800}
+.card h3{font-size:22px;margin:12px 0 8px}
+.meta{color:#6b5b8f;font-size:14px;line-height:1.6}
+.price{color:#6d28d9;font-weight:900;font-size:22px;margin:14px 0}
+.box{background:white;padding:24px;border-radius:26px;margin:34px 0;box-shadow:0 10px 35px #6d28d922}
+.small{font-size:14px;color:#6b5b8f;line-height:1.6}
+#msg,#authMsg{font-weight:700}
+.person{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f7f4ff;padding:12px 14px;border-radius:16px;margin:8px 0}
+.person button{width:auto;padding:10px 14px;margin:0}
+#chatBox{background:#f7f4ff;border-radius:18px;padding:14px;height:320px;overflow-y:auto;margin:10px 0}
+.bubble{max-width:80%;padding:10px 14px;border-radius:18px;margin:8px 0;word-wrap:break-word}
+.me{background:#7c3aed;color:white;margin-left:auto;border-bottom-right-radius:4px}
+.them{background:white;border-bottom-left-radius:4px}
+.chatRow{display:grid;grid-template-columns:1fr 90px;gap:8px}
+.modal{display:none;position:fixed;inset:0;background:#1d1038cc;z-index:50;padding:20px;place-items:center}
+.modalInner{background:white;border-radius:24px;padding:24px;max-width:420px;width:100%}
+footer{text-align:center;padding:30px;color:#6b5b8f}
+footer img{width:90px;height:auto}
+@media(min-width:760px){.tabs{grid-template-columns:repeat(5,1fr)}.typeChoice{grid-template-columns:repeat(5,1fr)}.hero h1{font-size:58px}.searchBox{display:grid;grid-template-columns:2fr 1fr;gap:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><img src="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg" alt="CONNEXIA"> CONNEXIA</div>
+<button class="publishBtn" onclick="document.getElementById('publish').scrollIntoView({behavior:'smooth'})">Publier</button>
+</header>
+<section class="hero">
+<img src="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg" alt="Logo CONNEXIA">
+<h1>Les meilleurs événements et opportunités du Bénin, au même endroit.</h1>
+<p>Événements, conférences, lieux à louer, produits et prestataires. Publie, réserve, fais-toi des amis.</p>
+</section>
+<main class="wrap">
+<div class="searchBox">
+<input id="search" placeholder="Rechercher un événement, un lieu, un produit..." oninput="render()">
+<select id="city" onchange="render()">
+<option value="">Toutes les villes</option><option>Cotonou</option><option>Porto-Novo</option>
+<option>Calavi</option><option>Parakou</option><option>Autre</option>
+</select>
+</div>
+<div class="tabs">
+<button data-t="evenement" class="on" onclick="setType(this)">🎉 Événements</button>
+<button data-t="conference" onclick="setType(this)">🎤 Conférences</button>
+<button data-t="lieu" onclick="setType(this)">🏠 Lieux à louer</button>
+<button data-t="produit" onclick="setType(this)">🛍️ Marketplace</button>
+<button data-t="prestataire" onclick="setType(this)">⭐ Prestataires</button>
+</div>
+<h2 id="sectionTitle">Événements à venir</h2>
+<p class="small">Uniquement des publications validées par CONNEXIA.</p>
+<div id="list" class="grid"></div>
+<p id="empty" class="small">Chargement...</p>
+
+<section class="box" id="community">
+<h2>👥 Communauté CONNEXIA</h2>
+<div id="authOut">
+<p class="small">Crée ton compte avec un pseudo et un mot de passe pour te faire des amis et discuter en privé.</p>
+<label>Ton pseudo</label>
+<input id="a_pseudo" placeholder="Ex : kevin229">
+<label>Mot de passe</label>
+<input id="a_pass" type="password" placeholder="6 caractères minimum">
+<label>Ton WhatsApp, pour recevoir les notifications de commandes</label>
+<input id="a_whatsapp" placeholder="Ex : 0196000000">
+<label>Ta ville</label>
+<select id="a_ville"><option>Cotonou</option><option>Porto-Novo</option><option>Calavi</option><option>Parakou</option><option>Autre</option></select>
+<button onclick="signUp()">Créer mon compte</button>
+<button class="alt" onclick="signIn()">J'ai déjà un compte, me connecter</button>
+<p id="authMsg"></p>
+</div>
+<div id="authIn" style="display:none">
+<p>Connecté en tant que <b id="myPseudo"></b> <button class="alt" style="width:auto;padding:8px 14px" onclick="signOut()">Déconnexion</button></p>
+<h3>🔎 Chercher un ami</h3>
+<div class="chatRow">
+<input id="friendSearch" placeholder="Pseudo de ton ami">
+<button onclick="searchFriend()">Chercher</button>
+</div>
+<div id="searchResults"></div>
+<h3>📩 Demandes d'amis reçues</h3>
+<div id="requests"><p class="small">Aucune demande.</p></div>
+<h3>⭐ Mes amis</h3>
+<div id="friends"><p class="small">Aucun ami pour le moment. Cherche un pseudo ci-dessus.</p></div>
+<div id="chatArea" style="display:none">
+<h3 id="chatTitle">Discussion</h3>
+<div id="chatBox"></div>
+<div class="chatRow">
+<input id="chatInput" placeholder="Écris ton message..." onkeydown="if(event.key==='Enter')sendMsg()">
+<button onclick="sendMsg()">Envoyer</button>
+</div>
+</div>
+<h3>🔔 Mes commandes reçues</h3>
+<div id="myOrders"><p class="small">Aucune commande pour le moment.</p></div>
+</div>
+</section>
+
+<section class="box" id="publish">
+<h2 id="publishTitle">Publier un événement</h2>
+<p class="small">Le formulaire ci-dessous correspond à la rubrique choisie en haut. Ta publication apparaîtra après validation par CONNEXIA, qui garde 10% sur chaque vente et te reverse 90%.</p>
+<div class="typeChoice">
+<button data-f="evenement" class="on" onclick="setFormType(this)">🎉 Événement</button>
+<button data-f="conference" onclick="setFormType(this)">🎤 Conférence</button>
+<button data-f="lieu" onclick="setFormType(this)">🏠 Lieu à louer</button>
+<button data-f="produit" onclick="setFormType(this)">🛍️ Produit</button>
+<button data-f="prestataire" onclick="setFormType(this)">⭐ Prestataire</button>
+</div>
+<label id="l_nom">Nom de l'événement *</label>
+<input id="f_nom" placeholder="Ex : Dèguè Party">
+<label>Ville</label>
+<select id="f_ville"><option>Cotonou</option><option>Porto-Novo</option><option>Calavi</option><option>Parakou</option><option>Autre</option></select>
+<div data-show="conference">
+<label>Thème de la conférence</label>
+<input id="f_theme" placeholder="Ex : Réussir dans le digital au Bénin">
+<label>Intervenant principal</label>
+<input id="f_intervenant" placeholder="Ex : Nom du conférencier">
+</div>
+<div data-show="evenement conference lieu">
+<label id="l_lieu">Lieu exact</label>
+<input id="f_lieu" placeholder="Ex : Plage de Togbin">
+</div>
+<div data-show="evenement conference">
+<label id="l_date">Date de l'événement</label>
+<input id="f_date" placeholder="Ex : 12 avril 2027">
+<label>Heure</label>
+<input id="f_heure" placeholder="Ex : 19h00">
+<label id="l_ticket">Nom du ticket</label>
+<input id="f_ticket" placeholder="Ex : Standard, VIP, Pass Duo">
+<label>Nombre de places</label>
+<input id="f_places" type="number" min="1" placeholder="Ex : 200">
+</div>
+<div data-show="lieu">
+<label>Capacité du lieu</label>
+<input id="f_capacite" placeholder="Ex : 300 personnes">
+<label>Équipements disponibles</label>
+<input id="f_equipements" placeholder="Ex : Chaises, tables, sono, parking">
+</div>
+<div data-show="produit">
+<label>Stock disponible</label>
+<input id="f_stock" type="number" min="1" placeholder="Ex : 20">
+<label>État du produit</label>
+<select id="f_etat"><option>Neuf</option><option>Occasion, bon état</option><option>Fait main</option></select>
+<label>Livraison</label>
+<select id="f_livraison"><option>Livraison possible</option><option>Retrait sur place</option><option>Les deux</option></select>
+</div>
+<div data-show="prestataire">
+<label>Ton métier / service</label>
+<input id="f_service" placeholder="Ex : DJ, photographe, traiteur">
+<label>Zone où tu travailles</label>
+<input id="f_zone" placeholder="Ex : Cotonou et environs">
+</div>
+<label id="l_desc">Description</label>
+<textarea id="f_desc" rows="4" placeholder="Décris ton offre..."></textarea>
+<label id="l_prix">Prix du ticket en FCFA</label>
+<input id="f_prix" type="number" min="0" placeholder="Ex : 5000">
+<label>Ton numéro WhatsApp *</label>
+<input id="f_whatsapp" placeholder="Ex : 0196000000">
+<label id="l_photo">Affiche de l'événement</label>
+<input id="f_photo" type="file" accept="image/*">
+<button id="pubBtn" onclick="publish()">Envoyer ma publication</button>
+<p id="msg"></p>
+</section>
+</main>
+<footer>
+<img src="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg" alt="CONNEXIA"><br>
+<b>CONNEXIA</b><br>Connecter les événements, les lieux et les talents du Bénin.<br>WhatsApp : +229 01 51 58 90 91
+</footer>
+<div class="modal" id="buyModal">
+<div class="modalInner">
+<h2>Commande enregistrée ✅</h2>
+<p class="small" id="buyText"></p>
+<button id="payBtn">1. Payer CONNEXIA sur WhatsApp</button>
+<button class="alt" id="notifyBtn">2. Prévenir le vendeur sur WhatsApp</button>
+<button class="alt" onclick="buyModal.style.display='none'">Fermer</button>
+</div>
+</div>
+<script>
+const db=supabase.createClient("https://nlrrzcgxkaueluxkpise.supabase.co","sb_publishable_4FU3StR4l9vEUb1zKjMIGQ_jsYmvmpL");
+const CONNEXIA_WA="2290151589091";
+let items=[],currentType="evenement",formType="evenement",me=null,myProfile=null,chatWith=null;
+const titles={evenement:"Événements à venir",conference:"Conférences à venir",lieu:"Lieux à louer",produit:"Marketplace",prestataire:"Prestataires et opportunités"};
+const labels={
+ evenement:{titre:"Publier un événement",nom:"Nom de l'événement *",lieu:"Lieu exact",date:"Date de l'événement",ticket:"Nom du ticket",desc:"Description de l'événement",prix:"Prix du ticket en FCFA",photo:"Affiche de l'événement"},
+ conference:{titre:"Publier une conférence",nom:"Titre de la conférence *",lieu:"Lieu de la conférence",date:"Date de la conférence",ticket:"Type de place",desc:"Description de la conférence",prix:"Prix de la place en FCFA, 0 si gratuit",photo:"Affiche de la conférence"},
+ lieu:{titre:"Publier un lieu à louer",nom:"Nom du lieu *",lieu:"Adresse exacte du lieu",desc:"Description du lieu et règles",prix:"Prix de location par jour en FCFA",photo:"Photo du lieu"},
+ produit:{titre:"Vendre un produit",nom:"Nom du produit *",desc:"Description du produit",prix:"Prix de vente en FCFA",photo:"Photo du produit"},
+ prestataire:{titre:"Proposer tes services",nom:"Ton nom ou nom de ton activité *",desc:"Décris ton expérience",prix:"Tarif de départ en FCFA",photo:"Ta photo ou logo"}
+};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>n?Number(n).toLocaleString("fr-FR")+" FCFA":"Prix à discuter";
+function cleanTel(t){t=String(t||"").replace(/\D/g,"");if(t.startsWith("229"))return t;if(t.startsWith("01"))return "229"+t;if(t.length===8)return "22901"+t;return t;}
+function pseudoClean(){return a_pseudo.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");}
+async function signUp(){
+ const pseudo=pseudoClean(),pass=a_pass.value;
+ if(pseudo.length<3||pass.length<6){authMsg.textContent="Pseudo de 3 lettres minimum et mot de passe de 6 caractères minimum.";return;}
+ authMsg.textContent="Création du compte...";
+ const {data,error}=await db.auth.signUp({email:pseudo+"@connexia.app",password:pass});
+ if(error){authMsg.textContent="❌ "+(error.message.includes("already")?"Ce pseudo est déjà pris, choisis-en un autre.":error.message);return;}
+ if(data.user){
+  const {error:e2}=await db.from("profiles").insert({id:data.user.id,pseudo,whatsapp:cleanTel(a_whatsapp.value),ville:a_ville.value});
+  if(e2)authMsg.textContent="❌ "+e2.message;
+ }
+}
+async function signIn(){
+ authMsg.textContent="Connexion...";
+ const {error}=await db.auth.signInWithPassword({email:pseudoClean()+"@connexia.app",password:a_pass.value});
+ if(error)authMsg.textContent="❌ Pseudo ou mot de passe incorrect.";
+}
+async function signOut(){await db.auth.signOut();location.reload();}
+async function loadMe(){
+ const {data}=await db.auth.getSession();
+ me=data.session?.user;
+ if(!me){authOut.style.display="block";authIn.style.display="none";return;}
+ let {data:prof}=await db.from("profiles").select("*").eq("id",me.id).single();
+ if(!prof){
+  await db.from("profiles").insert({id:me.id,pseudo:me.email.split("@")[0],whatsapp:cleanTel(a_whatsapp.value),ville:a_ville.value});
+  prof=(await db.from("profiles").select("*").eq("id",me.id).single()).data;
+ }
+ myProfile=prof;
+ authOut.style.display="none";authIn.style.display="block";
+ myPseudo.textContent="@"+prof.pseudo;
+ if(prof.whatsapp&&!f_whatsapp.value)f_whatsapp.value=prof.whatsapp;
+ loadFriends();loadOrders();
+}
+db.auth.onAuthStateChange(()=>setTimeout(loadMe,0));
+async function searchFriend(){
+ const q=friendSearch.value.trim().toLowerCase();if(!q)return;
+ const {data}=await db.from("profiles").select("*").ilike("pseudo","%"+q+"%").neq("id",me.id).limit(10);
+ searchResults.innerHTML=(data&&data.length)?data.map(p=>`
+  <div class="person"><span><b>@${esc(p.pseudo)}</b><br><span class="small">${esc(p.ville||"")}</span></span>
+  <button onclick="addFriend('${p.id}')">Ajouter</button></div>`).join("")
+  :'<p class="small">Aucun membre trouvé avec ce pseudo.</p>';
+}
+async function addFriend(id){
+ const {error}=await db.from("friendships").insert({requester:me.id,addressee:id});
+ alert(error?"Demande déjà envoyée ou déjà amis.":"Demande d'ami envoyée ✅");loadFriends();
+}
+async function answerFriend(id,ok){
+ if(ok)await db.from("friendships").update({status:"accepted"}).eq("id",id);
+ else await db.from("friendships").delete().eq("id",id);
+ loadFriends();
+}
+async function loadFriends(){
+ if(!me)return;
+ const {data:links}=await db.from("friendships").select("*").or(`requester.eq.${me.id},addressee.eq.${me.id}`);
+ const rows=links||[];
+ const ids=[...new Set(rows.flatMap(r=>[r.requester,r.addressee]).filter(x=>x!==me.id))];
+ let profs={};
+ if(ids.length){
+  const {data}=await db.from("profiles").select("*").in("id",ids);
+  (data||[]).forEach(p=>profs[p.id]=p);
+ }
+ const req=rows.filter(r=>r.status==="pending"&&r.addressee===me.id);
+ requests.innerHTML=req.length?req.map(r=>`
+  <div class="person"><span><b>@${esc(profs[r.requester]?.pseudo||"?")}</b> veut être ton ami</span>
+  <span><button onclick="answerFriend(${r.id},true)">Accepter</button>
+  <button class="alt" onclick="answerFriend(${r.id},false)">Refuser</button></span></div>`).join("")
+  :'<p class="small">Aucune demande.</p>';
+ const acc=rows.filter(r=>r.status==="accepted");
+ friends.innerHTML=acc.length?acc.map(r=>{
+  const other=r.requester===me.id?r.addressee:r.requester;
+  return `<div class="person"><span><b>@${esc(profs[other]?.pseudo||"?")}</b><br><span class="small">${esc(profs[other]?.ville||"")}</span></span>
+  <button onclick="openChat('${other}','${esc(profs[other]?.pseudo||"")}')">Discuter</button></div>`;
+ }).join(""):'<p class="small">Aucun ami pour le moment. Cherche un pseudo ci-dessus.</p>';
+}
+function openChat(id,pseudo){
+ chatWith={id,pseudo};chatArea.style.display="block";
+ chatTitle.textContent="Discussion avec @"+pseudo;loadMsgs();
+ chatArea.scrollIntoView({behavior:"smooth"});
+}
+async function loadMsgs(){
+ if(!chatWith||!me)return;
+ const {data}=await db.from("messages").select("*")
+  .or(`and(sender.eq.${me.id},receiver.eq.${chatWith.id}),and(sender.eq.${chatWith.id},receiver.eq.${me.id})`)
+  .order("created_at",{ascending:true}).limit(100);
+ chatBox.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender===me.id?"me":"them"}">${esc(m.content)}</div>`).join("")
+  ||'<p class="small">Aucun message. Dis bonjour 👋</p>';
+ chatBox.scrollTop=chatBox.scrollHeight;
+}
+async function sendMsg(){
+ const content=chatInput.value.trim();if(!content||!chatWith)return;
+ chatInput.value="";
+ await db.from("messages").insert({sender:me.id,receiver:chatWith.id,content});loadMsgs();
+}
+setInterval(()=>{if(chatWith)loadMsgs();if(me)loadFriends();},5000);
+async function loadOrders(){
+ if(!myProfile||!myProfile.whatsapp)return;
+ const {data}=await db.from("commandes").select("*").eq("vendeur_whatsapp",myProfile.whatsapp)
+  .order("created_at",{ascending:false}).limit(20);
+ if(data&&data.length)myOrders.innerHTML=data.map(o=>`
+  <div class="person"><span>🔔 <b>${esc(o.acheteur)}</b> a commandé <b>${esc(o.article)}</b><br>
+  <span class="small">Quantité : ${o.quantite} - Total : ${money(o.total)}</span></span></div>`).join("");
+}
+setInterval(loadOrders,30000);
+function applyFormType(type){
+ formType=type;
+ document.querySelectorAll(".typeChoice button").forEach(b=>b.classList.toggle("on",b.dataset.f===type));
+ document.querySelectorAll("[data-show]").forEach(el=>{
+  el.style.display=el.dataset.show.split(" ").includes(type)?"block":"none";
+ });
+ const L=labels[type];
+ publishTitle.textContent=L.titre;
+ l_nom.textContent=L.nom;l_desc.textContent=L.desc;l_prix.textContent=L.prix;l_photo.textContent=L.photo;
+ 
