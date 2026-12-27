@@ -51,7 +51,8 @@ window.loadMyPubs=function(){
       +'<b>'+esc(p.nom)+'</b> <span class="small">('+esc(p.statut||"")+")</span><br>"
       +'<span class="small">'+esc(p.ville||"")+" "+esc(p.lieu||"")+" "+esc(p.date_event||"")+" "+esc(p.heure||"")+"</span><br>"
       +'<button class="alt" style="width:auto;padding:8px 14px" onclick="toggleEdit('+i+')">✏️ Modifier</button>'
-      +'<div id="edit'+i+'" style="display:none">'
+      +'<button class="alt" style="width:auto;padding:8px 14px;background:#c0392b;color:#fff;margin-left:6px" onclick="delPub(\''+p.id+'\')">🗑️ Supprimer</button>'
+        +'<div id="edit'+i+'" style="display:none">'
       +'<label>Nom</label><input id="e_nom'+i+'" value="'+esc(p.nom||"")+'">'
       +'<label>Ville</label><input id="e_ville'+i+'" value="'+esc(p.ville||"")+'">'
       +'<label>Lieu</label><input id="e_lieu'+i+'" value="'+esc(p.lieu||"")+'">'
