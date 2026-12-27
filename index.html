@@ -5,18 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CONNEXIA | Événements, lieux et marketplace au Bénin</title>
 <link rel="icon" href="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg">
-<meta property="og:title" content="CONNEXIA">
-<meta property="og:description" content="Les meilleurs événements et opportunités du Bénin, au même endroit.">
-<meta property="og:image" content="https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg">
 <style>
 *{box-sizing:border-box;font-family:Inter,Arial,sans-serif}
 body{margin:0;background:#f7f4ff;color:#1d1038}
-header{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(10px);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 20px #6d28d922}
+header{position:sticky;top:0;z-index:10;background:#ffffffee;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 20px #6d28d922}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:2px;font-size:20px}
 .logo img{height:52px;width:auto}
 .publishBtn{width:auto;padding:12px 14px}
-.hero{background:radial-gradient(circle at top right,#a855f7,transparent 35%),linear-gradient(135deg,#4c1d95,#7c3aed);color:white;padding:50px 20px;text-align:center}
-.hero img{width:170px;height:auto;background:white;border-radius:24px;padding:10px;margin-bottom:18px;box-shadow:0 10px 35px #0006}
+.hero{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:white;padding:50px 20px;text-align:center}
+.hero img{width:170px;height:auto;background:white;border-radius:24px;padding:10px;margin-bottom:18px}
 .hero h1{font-size:42px;line-height:1.05;margin:0 auto 14px;max-width:760px}
 .hero p{font-size:18px;opacity:.92;max-width:650px;margin:auto}
 .wrap{max-width:1100px;margin:auto;padding:20px 16px 50px}
@@ -51,8 +48,8 @@ h3{margin:20px 0 6px}
 .person button{width:auto;padding:10px 14px;margin:0}
 #chatBox{background:#f7f4ff;border-radius:18px;padding:14px;height:320px;overflow-y:auto;margin:10px 0}
 .bubble{max-width:80%;padding:10px 14px;border-radius:18px;margin:8px 0;word-wrap:break-word}
-.me{background:#7c3aed;color:white;margin-left:auto;border-bottom-right-radius:4px}
-.them{background:white;border-bottom-left-radius:4px}
+.me{background:#7c3aed;color:white;margin-left:auto}
+.them{background:white}
 .chatRow{display:grid;grid-template-columns:1fr 90px;gap:8px}
 .modal{display:none;position:fixed;inset:0;background:#1d1038cc;z-index:50;padding:20px;place-items:center}
 .modalInner{background:white;border-radius:24px;padding:24px;max-width:420px;width:100%}
@@ -90,7 +87,6 @@ footer img{width:90px;height:auto}
 <p class="small">Uniquement des publications validées par CONNEXIA.</p>
 <div id="list" class="grid"></div>
 <p id="empty" class="small">Chargement...</p>
-
 <section class="box" id="community">
 <h2>👥 Communauté CONNEXIA</h2>
 <div id="authOut">
@@ -118,7 +114,7 @@ footer img{width:90px;height:auto}
 <h3>📩 Demandes d'amis reçues</h3>
 <div id="requests"><p class="small">Aucune demande.</p></div>
 <h3>⭐ Mes amis</h3>
-<div id="friends"><p class="small">Aucun ami pour le moment. Cherche un pseudo ci-dessus.</p></div>
+<div id="friends"><p class="small">Aucun ami pour le moment.</p></div>
 <div id="chatArea" style="display:none">
 <h3 id="chatTitle">Discussion</h3>
 <div id="chatBox"></div>
@@ -131,10 +127,9 @@ footer img{width:90px;height:auto}
 <div id="myOrders"><p class="small">Aucune commande pour le moment.</p></div>
 </div>
 </section>
-
 <section class="box" id="publish">
 <h2 id="publishTitle">Publier un événement</h2>
-<p class="small">Le formulaire ci-dessous correspond à la rubrique choisie en haut. Ta publication apparaîtra après validation par CONNEXIA, qui garde 10% sur chaque vente et te reverse 90%.</p>
+<p class="small">Choisis ta rubrique, les champs changent selon ce que tu publies. Ta publication apparaîtra après validation par CONNEXIA, qui garde 10% sur chaque vente et te reverse 90%.</p>
 <div class="typeChoice">
 <button data-f="evenement" class="on" onclick="setFormType(this)">🎉 Événement</button>
 <button data-f="conference" onclick="setFormType(this)">🎤 Conférence</button>
@@ -215,8 +210,7 @@ footer img{width:90px;height:auto}
 var SB="https://nlrrzcgxkaueluxkpise.supabase.co";
 var KEY="sb_publishable_4FU3StR4l9vEUb1zKjMIGQ_jsYmvmpL";
 var CONNEXIA_WA="2290151589091";
-var items=[],currentType="evenement",formType="evenement",chatWith=null,myProfile=null;
-var session=null;
+var items=[],currentType="evenement",formType="evenement",chatWith=null,myProfile=null,session=null;
 try{session=JSON.parse(localStorage.getItem("cx_session")||"null");}catch(e){}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -229,21 +223,12 @@ function headers(extra){
 }
 function api(path,opts){
  opts=opts||{};
- var ctrl=("AbortController" in window)?new AbortController():null;
- var timer=ctrl?setTimeout(function(){ctrl.abort();},20000):null;
- return fetch(SB+path,{method:opts.method||"GET",headers:headers(opts.headers),body:opts.body,signal:ctrl?ctrl.signal:undefined})
- .then(function(r){
-  if(timer)clearTimeout(timer);
-  return r.text().then(function(t){
-   var data=null;try{data=t?JSON.parse(t):null;}catch(e){}
-   if(!r.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.error))||("Erreur "+r.status));
-   return data;
-  });
- }).catch(function(e){
-  if(timer)clearTimeout(timer);
-  if(e.name==="AbortError")throw new Error("Connexion trop lente, réessaie.");
-  throw e;
- });
+ return fetch(SB+path,{method:opts.method||"GET",headers:headers(opts.headers),body:opts.body})
+ .then(function(r){return r.text().then(function(t){
+  var data=null;try{data=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.error))||("Erreur "+r.status));
+  return data;
+ });});
 }
 var titles={evenement:"Événements à venir",conference:"Conférences à venir",lieu:"Lieux à louer",produit:"Marketplace",prestataire:"Prestataires et opportunités"};
 var labels={
@@ -255,12 +240,10 @@ var labels={
 };
 function applyFormType(type){
  formType=type;
- var btns=document.querySelectorAll(".typeChoice button");
- for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",btns[i].getAttribute("data-f")===type);
+ var btns=document.querySelectorAll(".typeChoice button"),i;
+ for(i=0;i<btns.length;i++)btns[i].classList.toggle("on",btns[i].getAttribute("data-f")===type);
  var blocks=document.querySelectorAll("[data-show]");
- for(var j=0;j<blocks.length;j++){
-  blocks[j].style.display=blocks[j].getAttribute("data-show").split(" ").indexOf(type)>=0?"block":"none";
- }
+ for(i=0;i<blocks.length;i++)blocks[i].style.display=blocks[i].getAttribute("data-show").split(" ").indexOf(type)>=0?"block":"none";
  var L=labels[type];
  $("publishTitle").textContent=L.titre;
  $("l_nom").textContent=L.nom;$("l_desc").textContent=L.desc;$("l_prix").textContent=L.prix;$("l_photo").textContent=L.photo;
@@ -281,28 +264,24 @@ function setFormType(btn){var t=btn.getAttribute("data-f");applyFormType(t);sync
 function load(){
  api("/rest/v1/publications?select=*&status=eq.approved&order=created_at.desc")
  .then(function(data){items=data||[];render();})
- .catch(function(e){$("empty").textContent="Impossible de charger pour le moment : "+e.message+" Recharge la page.";});
+ .catch(function(e){$("empty").textContent="Impossible de charger : "+e.message+" Recharge la page.";});
 }
 function render(){
  var q=$("search").value.toLowerCase(),c=$("city").value;
- var rows=items.filter(function(x){
-  return x.type===currentType&&(!c||x.ville===c)&&(!q||JSON.stringify(x).toLowerCase().indexOf(q)>=0);
- });
+ var rows=items.filter(function(x){return x.type===currentType&&(!c||x.ville===c)&&(!q||JSON.stringify(x).toLowerCase().indexOf(q)>=0);});
  $("empty").textContent=rows.length?"":"Aucune publication validée dans cette rubrique pour le moment. Sois le premier à publier.";
  $("list").innerHTML=rows.map(function(x){
-  var capLabel=x.type==="produit"?"Stock":(x.type==="evenement"||x.type==="conference")?"Places":"Capacité";
-  var btnLabel=x.type==="evenement"?"Acheter mon ticket":x.type==="conference"?"Réserver ma place":x.type==="lieu"?"Réserver ce lieu":x.type==="produit"?"Acheter":"Réserver ce prestataire";
+  var cap=x.type==="produit"?"Stock":(x.type==="evenement"||x.type==="conference")?"Places":"Capacité";
+  var btn=x.type==="evenement"?"Acheter mon ticket":x.type==="conference"?"Réserver ma place":x.type==="lieu"?"Réserver ce lieu":x.type==="produit"?"Acheter":"Réserver ce prestataire";
   return '<article class="card">'
   +(x.photo_url?'<img src="'+esc(x.photo_url)+'" alt="">':'<div class="noimg">CX</div>')
-  +'<div class="cardBody"><span class="badge">'+esc(x.ville||"Bénin")+'</span>'
-  +'<h3>'+esc(x.nom)+'</h3>'
+  +'<div class="cardBody"><span class="badge">'+esc(x.ville||"Bénin")+'</span><h3>'+esc(x.nom)+'</h3>'
   +'<div class="meta">'+esc(x.lieu||"")+'<br>'+esc(x.date_event||"")+' '+esc(x.heure||"")+'</div>'
   +'<p>'+esc(x.description||"")+'</p>'
-  +(x.capacite?'<p class="meta">'+capLabel+' : '+esc(x.capacite)+'</p>':"")
+  +(x.capacite?'<p class="meta">'+cap+' : '+esc(x.capacite)+'</p>':"")
   +'<div class="price">'+money(x.prix)+(x.type==="lieu"?" / jour":"")+'</div>'
-  +'<button onclick="buy('+x.id+')">'+btnLabel+'</button>'
-  +'<button class="alt" onclick="contact('+x.id+')">Contacter</button>'
-  +'</div></article>';
+  +'<button onclick="buy('+x.id+')">'+btn+'</button>'
+  +'<button class="alt" onclick="contact('+x.id+')">Contacter</button></div></article>';
  }).join("");
 }
 function findItem(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];return null;}
@@ -312,12 +291,10 @@ function buy(id){
  var qty=Math.max(1,Number(prompt("Quantité ?","1")||1));
  var ticket=(x.tickets&&x.tickets[0]&&x.tickets[0].nom)||"Standard";
  var total=(x.prix||0)*qty;
- api("/rest/v1/commandes",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({
-  publication_id:x.id,article:x.nom,acheteur:name,quantite:qty,total:total,vendeur_whatsapp:cleanTel(x.whatsapp)
- })}).catch(function(){});
- var payText="Bonjour CONNEXIA, je veux réserver et payer.\n\nArticle : "+x.nom+"\nTicket / choix : "+ticket+"\nQuantité : "+qty+"\nDate : "+(x.date_event||"")+"\nTotal à payer : "+total.toLocaleString("fr-FR")+" FCFA\nMon nom : "+name+"\nWhatsApp organisateur / vendeur : "+(x.whatsapp||"")+"\nJe paie sur le +229 01 51 58 90 91, confirme-moi la réception.";
- var notifyText="Bonjour, je suis "+name+". Je viens de commander sur CONNEXIA : "+x.nom+", quantité "+qty+", total "+total.toLocaleString("fr-FR")+" FCFA. Je paie CONNEXIA sur le +229 01 51 58 90 91, ils te reverseront ta part.";
- $("buyText").textContent=x.nom+" - Quantité : "+qty+" - Total : "+total.toLocaleString("fr-FR")+" FCFA. Fais les 2 étapes ci-dessous.";
+ api("/rest/v1/commandes",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({publication_id:x.id,article:x.nom,acheteur:name,quantite:qty,total:total,vendeur_whatsapp:cleanTel(x.whatsapp)})}).catch(function(){});
+ var payText="Bonjour CONNEXIA, je veux réserver et payer.\n\nArticle : "+x.nom+"\nTicket : "+ticket+"\nQuantité : "+qty+"\nDate : "+(x.date_event||"")+"\nTotal : "+total.toLocaleString("fr-FR")+" FCFA\nMon nom : "+name+"\nWhatsApp vendeur : "+(x.whatsapp||"")+"\nJe paie sur le +229 01 51 58 90 91.";
+ var notifyText="Bonjour, je suis "+name+". Je viens de commander sur CONNEXIA : "+x.nom+", quantité "+qty+", total "+total.toLocaleString("fr-FR")+" FCFA. Je paie CONNEXIA, ils te reverseront ta part.";
+ $("buyText").textContent=x.nom+" - Quantité : "+qty+" - Total : "+total.toLocaleString("fr-FR")+" FCFA. Fais les 2 étapes.";
  $("payBtn").onclick=function(){window.open("https://wa.me/"+CONNEXIA_WA+"?text="+encodeURIComponent(payText),"_blank");};
  $("notifyBtn").onclick=function(){window.open("https://wa.me/"+cleanTel(x.whatsapp)+"?text="+encodeURIComponent(notifyText),"_blank");};
  $("buyModal").style.display="grid";
@@ -326,7 +303,180 @@ function contact(id){
  var x=findItem(id);if(!x)return;
  window.open("https://wa.me/"+cleanTel(x.whatsapp)+"?text="+encodeURIComponent("Bonjour, je viens de CONNEXIA pour : "+x.nom),"_blank");
 }
-function publish(){
+ function publish(){
  var nom=$("f_nom").value.trim(),whatsapp=cleanTel($("f_whatsapp").value);
  if(!nom||whatsapp.length<11){$("msg").textContent="Nom et vrai numéro WhatsApp obligatoires, ex 0196000000.";return;}
- var waWindow=window.op
+ var waWindow=window.open("","_blank");
+ var btn=$("pubBtn");btn.disabled=true;btn.textContent="Envoi en cours...";$("msg").textContent="";
+ var file=$("f_photo").files[0];
+ var path=file?Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.]/g,"-"):null;
+ var upload=file?fetch(SB+"/storage/v1/object/photos/"+path,{
+  method:"POST",
+  headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":file.type||"image/jpeg","x-upsert":"true"},
+  body:file
+ }).then(function(r){
+  if(!r.ok)return r.text().then(function(t){throw new Error("Photo refusée : "+t);});
+  return SB+"/storage/v1/object/public/photos/"+path;
+ }):Promise.resolve(null);
+ upload.then(function(photo_url){
+  var prix=Number($("f_prix").value||0)||null;
+  var capacite=(formType==="evenement"||formType==="conference")?$("f_places").value.trim():formType==="lieu"?$("f_capacite").value.trim():formType==="produit"?$("f_stock").value.trim():"";
+  var description=$("f_desc").value.trim();
+  if(formType==="conference"){
+   if($("f_theme").value.trim())description="Thème : "+$("f_theme").value.trim()+". "+description;
+   if($("f_intervenant").value.trim())description="Intervenant : "+$("f_intervenant").value.trim()+". "+description;
+  }
+  if(formType==="lieu"&&$("f_equipements").value.trim())description=description+" Équipements : "+$("f_equipements").value.trim()+".";
+  if(formType==="produit")description=description+" État : "+$("f_etat").value+". "+$("f_livraison").value+".";
+  if(formType==="prestataire"){
+   if($("f_service").value.trim())description=$("f_service").value.trim()+" - "+description;
+   if($("f_zone").value.trim())description=description+" Zone : "+$("f_zone").value.trim()+".";
+  }
+  var ticket=(formType==="evenement"||formType==="conference")?$("f_ticket").value.trim():"";
+  return api("/rest/v1/publications",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({
+   type:formType,status:"pending",nom:nom,ville:$("f_ville").value,
+   lieu:(formType==="evenement"||formType==="conference"||formType==="lieu")?$("f_lieu").value.trim():"",
+   date_event:(formType==="evenement"||formType==="conference")?$("f_date").value.trim():"",
+   heure:(formType==="evenement"||formType==="conference")?$("f_heure").value.trim():"",
+   description:description,prix:prix,capacite:capacite,whatsapp:whatsapp,photo_url:photo_url,
+   tickets:ticket?[{nom:ticket,prix:prix,places:capacite}]:null
+  })}).then(function(){return prix;});
+ }).then(function(prix){
+  $("msg").textContent="✅ Publication envoyée. Elle apparaîtra après validation par CONNEXIA.";
+  var text="Bonjour CONNEXIA, je viens de publier : "+nom+" ("+formType+") à "+(prix?prix.toLocaleString("fr-FR")+" FCFA":"prix à discuter")+". Mon WhatsApp : "+whatsapp+". Valide ma publication, j'accepte les 10% de commission.";
+  var url="https://wa.me/"+CONNEXIA_WA+"?text="+encodeURIComponent(text);
+  if(waWindow)waWindow.location=url;else window.open(url,"_blank");
+ }).catch(function(e){
+  if(waWindow)waWindow.close();
+  $("msg").textContent="❌ Erreur : "+e.message;
+ }).then(function(){btn.disabled=false;btn.textContent="Envoyer ma publication";});
+}
+function pseudoClean(){return $("a_pseudo").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");}
+function saveSession(data){session=data;try{localStorage.setItem("cx_session",JSON.stringify(data));}catch(e){}}
+function signUp(){
+ var pseudo=pseudoClean(),pass=$("a_pass").value;
+ if(pseudo.length<3||pass.length<6){$("authMsg").textContent="Pseudo de 3 lettres minimum et mot de passe de 6 caractères minimum.";return;}
+ $("authMsg").textContent="Création du compte...";
+ api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:pseudo+"@connexia.app",password:pass})})
+ .then(function(data){
+  if(data.access_token){saveSession(data);return ensureProfile(pseudo);}
+  return signIn();
+ }).then(function(){loadMe();})
+ .catch(function(e){$("authMsg").textContent="❌ "+(String(e.message).indexOf("already")>=0?"Ce pseudo est déjà pris.":e.message);});
+}
+function signIn(){
+ var pseudo=pseudoClean();
+ $("authMsg").textContent="Connexion...";
+ return api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:pseudo+"@connexia.app",password:$("a_pass").value})})
+ .then(function(data){saveSession(data);return ensureProfile(pseudo);})
+ .then(function(){loadMe();})
+ .catch(function(){$("authMsg").textContent="❌ Pseudo ou mot de passe incorrect.";});
+}
+function ensureProfile(pseudo){
+ if(!session||!session.user)return Promise.resolve();
+ return api("/rest/v1/profiles?select=*&id=eq."+session.user.id).then(function(rows){
+  if(rows&&rows.length)return rows[0];
+  return api("/rest/v1/profiles",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({
+   id:session.user.id,pseudo:pseudo||session.user.email.split("@")[0],
+   whatsapp:cleanTel($("a_whatsapp").value),ville:$("a_ville").value
+  })}).then(function(r){return r&&r[0];});
+ }).then(function(p){myProfile=p;});
+}
+function signOut(){
+ session=null;myProfile=null;
+ try{localStorage.removeItem("cx_session");}catch(e){}
+ location.reload();
+}
+function loadMe(){
+ if(!session||!session.user){$("authOut").style.display="block";$("authIn").style.display="none";return;}
+ ensureProfile().then(function(){
+  if(!myProfile)return;
+  $("authOut").style.display="none";$("authIn").style.display="block";
+  $("myPseudo").textContent="@"+myProfile.pseudo;
+  if(myProfile.whatsapp&&!$("f_whatsapp").value)$("f_whatsapp").value=myProfile.whatsapp;
+  loadFriends();loadOrders();
+ }).catch(function(){$("authOut").style.display="block";$("authIn").style.display="none";});
+}
+function searchFriend(){
+ var q=$("friendSearch").value.trim().toLowerCase();if(!q||!session)return;
+ api("/rest/v1/profiles?select=*&pseudo=ilike.*"+encodeURIComponent(q)+"*&id=neq."+session.user.id+"&limit=10")
+ .then(function(data){
+  $("searchResults").innerHTML=(data&&data.length)?data.map(function(p){
+   return '<div class="person"><span><b>@'+esc(p.pseudo)+'</b><br><span class="small">'+esc(p.ville||"")+'</span></span><button onclick="addFriend(\''+p.id+'\')">Ajouter</button></div>';
+  }).join(""):'<p class="small">Aucun membre trouvé avec ce pseudo.</p>';
+ }).catch(function(e){$("searchResults").innerHTML='<p class="small">Erreur : '+esc(e.message)+'</p>';});
+}
+function addFriend(id){
+ api("/rest/v1/friendships",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({requester:session.user.id,addressee:id})})
+ .then(function(){alert("Demande d'ami envoyée ✅");loadFriends();})
+ .catch(function(){alert("Demande déjà envoyée ou déjà amis.");});
+}
+function answerFriend(id,ok){
+ var req=ok?api("/rest/v1/friendships?id=eq."+id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({status:"accepted"})})
+ :api("/rest/v1/friendships?id=eq."+id,{method:"DELETE",headers:{"Prefer":"return=minimal"}});
+ req.then(loadFriends).catch(loadFriends);
+}
+function loadFriends(){
+ if(!session||!session.user)return;
+ var me=session.user.id;
+ api("/rest/v1/friendships?select=*&or=(requester.eq."+me+",addressee.eq."+me+")").then(function(rows){
+  rows=rows||[];var ids=[];
+  rows.forEach(function(r){[r.requester,r.addressee].forEach(function(x){if(x!==me&&ids.indexOf(x)<0)ids.push(x);});});
+  var getProfs=ids.length?api("/rest/v1/profiles?select=*&id=in.("+ids.join(",")+")"):Promise.resolve([]);
+  return getProfs.then(function(list){
+   var profs={};(list||[]).forEach(function(p){profs[p.id]=p;});
+   var req=rows.filter(function(r){return r.status==="pending"&&r.addressee===me;});
+   $("requests").innerHTML=req.length?req.map(function(r){
+    return '<div class="person"><span><b>@'+esc(profs[r.requester]?profs[r.requester].pseudo:"?")+'</b> veut être ton ami</span><span><button onclick="answerFriend('+r.id+',true)">Accepter</button> <button class="alt" onclick="answerFriend('+r.id+',false)">Refuser</button></span></div>';
+   }).join(""):'<p class="small">Aucune demande.</p>';
+   var acc=rows.filter(function(r){return r.status==="accepted";});
+   $("friends").innerHTML=acc.length?acc.map(function(r){
+    var other=r.requester===me?r.addressee:r.requester;
+    var pseudo=profs[other]?profs[other].pseudo:"?";
+    return '<div class="person"><span><b>@'+esc(pseudo)+'</b><br><span class="small">'+esc(profs[other]?profs[other].ville||"":"")+'</span></span><button onclick="openChat(\''+other+'\',\''+esc(pseudo)+'\')">Discuter</button></div>';
+   }).join(""):'<p class="small">Aucun ami pour le moment.</p>';
+  });
+ }).catch(function(){});
+}
+function openChat(id,pseudo){
+ chatWith={id:id,pseudo:pseudo};
+ $("chatArea").style.display="block";
+ $("chatTitle").textContent="Discussion avec @"+pseudo;
+ loadMsgs();
+}
+function loadMsgs(){
+ if(!chatWith||!session)return;
+ var me=session.user.id;
+ api("/rest/v1/messages?select=*&or=(and(sender.eq."+me+",receiver.eq."+chatWith.id+"),and(sender.eq."+chatWith.id+",receiver.eq."+me+"))&order=created_at.asc&limit=100")
+ .then(function(data){
+  $("chatBox").innerHTML=(data&&data.length)?data.map(function(m){
+   return '<div class="bubble '+(m.sender===me?"me":"them")+'">'+esc(m.content)+'</div>';
+  }).join(""):'<p class="small">Aucun message. Dis bonjour 👋</p>';
+  $("chatBox").scrollTop=$("chatBox").scrollHeight;
+ }).catch(function(){});
+}
+function sendMsg(){
+ var content=$("chatInput").value.trim();
+ if(!content||!chatWith)return;
+ $("chatInput").value="";
+ api("/rest/v1/messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({sender:session.user.id,receiver:chatWith.id,content:content})})
+ .then(loadMsgs).catch(loadMsgs);
+}
+function loadOrders(){
+ if(!myProfile||!myProfile.whatsapp)return;
+ api("/rest/v1/commandes?select=*&vendeur_whatsapp=eq."+encodeURIComponent(myProfile.whatsapp)+"&order=created_at.desc&limit=20")
+ .then(function(data){
+  if(data&&data.length)$("myOrders").innerHTML=data.map(function(o){
+   return '<div class="person"><span>🔔 <b>'+esc(o.acheteur)+'</b> a commandé <b>'+esc(o.article)+'</b><br><span class="small">Quantité : '+o.quantite+' - Total : '+money(o.total)+'</span></span></div>';
+  }).join("");
+ }).catch(function(){});
+}
+applyFormType("evenement");
+load();
+setInterval(load,30000);
+loadMe();
+setInterval(function(){if(chatWith)loadMsgs();if(session)loadFriends();},5000);
+setInterval(loadOrders,30000);
+</script>
+</body>
+</html>
