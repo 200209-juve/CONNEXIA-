@@ -57,4 +57,32 @@
     if(session&&session.user&&$("authIn")){ clearInterval(timer); loadManage(); }
     if(tries>60)clearInterval(timer);
   },1000);
+    window.approvePub=function(id){
+    req("/rest/v1/publications?id=eq."+id,"PATCH",{status:"approved"})
+      .then(function(){ alert("✅ Publication validée, elle est visible sur le site"); loadManage(); })
+      .catch(function(){ alert("❌ Validation refusée, envoie capture à Meta AI"); });
+  };
+  var oldLoadManage=window.loadManage;
+  window.loadManage=function(){
+    if(!session||!session.user||session.user.email!==ADMIN)return;
+    oldLoadManage();
+    var host=$("authIn"); if(!host)return;
+    var d=$("pendingBox");
+    if(!d){ d=document.createElement("div"); d.id="pendingBox"; host.appendChild(d); }
+    d.innerHTML='<h3>⏳ Publications en attente de validation</h3><div id="pendingList"><p class="small">Chargement...</p></div>';
+    req("/rest/v1/publications?select=*&status=eq.pending&order=created_at.desc")
+      .then(function(rows){
+        $("pendingList").innerHTML = rows.length
+          ? rows.map(function(p){
+              return '<div class="person" style="display:block">'
+                +(p.photo_url?'<img src="'+esc(p.photo_url)+'" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">':"")
+                +'<br><b>'+esc(p.nom)+'</b> <span class="small">'+esc(p.type||"")+' · '+esc(p.ville||"")+' · '+(p.prix?Number(p.prix).toLocaleString("fr-FR")+" FCFA":"Prix à discuter")+'</span>'
+                +'<br><span class="small">'+esc(p.description||"")+'</span>'
+                +'<br><span class="small">WhatsApp : '+esc(p.whatsapp||"")+'</span><br>'
+                +'<button style="width:auto;background:#25D366;color:#fff" onclick="approvePub(\''+p.id+'\')">✅ Valider</button> '
+                +'<button class="alt" style="width:auto;background:#c0392b;color:#fff" onclick="delPub(\''+p.id+'\')">🗑️ Refuser</button></div>';
+            }).join("")
+          : '<p class="small">Aucune publication en attente. 🎉</p>';
+      }).catch(function(e){ $("pendingList").innerHTML='<p class="small">Erreur : '+esc(e.message)+'</p>'; });
+  };
 })();
