@@ -76,7 +76,7 @@ function uploadPhoto(file){
   var name=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.]/g,"_");
   return fetch(SB+"/storage/v1/object/photos/"+name,{
     method:"POST",
-    headers:{"apikey":KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":file.type,"x-upsert":"true"},
+    headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":file.type,"x-upsert":"true"},
     body:file
   }).then(function(r){
     if(!r.ok)throw new Error("Photo refusée");
