@@ -728,5 +728,39 @@ function embellir3(){
 embellir3();
 setInterval(embellir3,2000);
 </script>
+<script>
+function petitsBoutons(){
+  document.body.style.paddingBottom='150px';
+  document.querySelectorAll('button,a,div').forEach(function(b){
+    let t=(b.textContent||'').trim();
+    let bas=null;
+    if(t.includes('Scanner ticket')) bas='76px';
+    if(t.includes('Inviter des amis')) bas='16px';
+    if(bas && t.length<40){
+      let el=b;
+      for(let i=0;i<3;i++){
+        el.style.width='auto';
+        el.style.maxWidth='210px';
+        el.style.left='auto';
+        el.style.right='12px';
+        el.style.margin='0';
+        if(el.parentElement) el=el.parentElement;
+      }
+      b.style.position='fixed';
+      b.style.bottom=bas;
+      b.style.right='12px';
+      b.style.left='auto';
+      b.style.width='auto';
+      b.style.padding='10px 16px';
+      b.style.fontSize='14px';
+      b.style.borderRadius='999px';
+      b.style.zIndex='9999';
+      b.style.boxShadow='0 4px 14px rgba(0,0,0,.25)';
+    }
+  });
+}
+petitsBoutons();
+setInterval(petitsBoutons,2000);
+</script>
 </body>
 </html>
