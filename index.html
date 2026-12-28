@@ -2053,5 +2053,23 @@ function finalWhatsApp(){
 }
 setInterval(finalWhatsApp,600);
 </script>
+<script>
+document.addEventListener('click',function(e){
+  let entete=document.getElementById('enteteChat');
+  if(!entete||!entete.contains(e.target))return;
+  let fleche=entete.firstElementChild;
+  if(e.target!==fleche&&!fleche.contains(e.target))return;
+  let retour=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Retour'));
+  if(retour){
+    retour.style.display='block';
+    retour.click();
+    setTimeout(function(){
+      if(document.querySelector('.chatPro'))location.reload();
+    },400);
+  }else{
+    location.reload();
+  }
+},true);
+</script>
 </body>
 </html>
