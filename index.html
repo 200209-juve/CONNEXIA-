@@ -1807,5 +1807,19 @@ function discussionWhatsApp(){
 }
 setInterval(discussionWhatsApp,700);
 </script>
+<style>
+body.chatOuvert{overflow:hidden !important}
+.chatPro #chatBox{-webkit-touch-callout:none !important;-webkit-user-select:none !important;user-select:none !important;overscroll-behavior:contain !important}
+</style>
+<script>
+document.addEventListener('contextmenu',function(e){
+  let box=document.getElementById('chatBox');
+  if(box&&box.contains(e.target))e.preventDefault();
+},true);
+setInterval(function(){
+  let ouvert=document.querySelector('.chatPro');
+  document.body.classList.toggle('chatOuvert',!!ouvert);
+},500);
+</script>
 </body>
 </html>
