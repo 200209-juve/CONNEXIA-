@@ -708,5 +708,25 @@ function embellir2(){
 embellir2();
 setInterval(embellir2,2000);
 </script>
+<script>
+function embellir3(){
+  let mots=['CONNEXIA','événements','lieux','produits','services','clients','confiance','opportunités','Événements','Conférences','Lieux','Produits','Prestataires','WhatsApp','vendeur','organisateur','visible par tout le monde','Mon objectif','visibilité','petits commerces','organisateurs','prestataires béninois','simples et rapides','partenariat'];
+  document.querySelectorAll('p').forEach(function(p){
+    let t=p.textContent;
+    if(p.dataset.fait3)return;
+    if(t.includes('créé CONNEXIA parce')||t.includes('Mon objectif')||t.includes('visible par tout le monde')||t.includes('partenariat')){
+      p.dataset.fait3=1;
+      let html=p.innerHTML;
+      mots.forEach(function(m){
+        html=html.split(m).join('<strong style="color:#7C3AED;font-size:1.08em">'+m+'</strong>');
+      });
+      p.innerHTML=html;
+      p.style.lineHeight='1.65';
+    }
+  });
+}
+embellir3();
+setInterval(embellir3,2000);
+</script>
 </body>
 </html>
