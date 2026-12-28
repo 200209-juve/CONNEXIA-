@@ -503,5 +503,37 @@ var _p=new URLSearchParams(location.search);if(_p.get("ticket")){document.body.i
  <script src="edit.js"></script>
 <script src="invite.js"></script>
 <script src="scan.js"></script>
+<script>
+async function loadSub(){
+  try{
+    let r=await api('abonnements?select=id');
+    let n=Array.isArray(r)?r.length:0;
+    let c=document.getElementById('subCount');
+    if(c)c.textContent=n>0?n+' abonné'+(n>1?'s':'')+' 🔔':'Sois parmi les premiers à t\'abonner 🔔';
+    if(session){
+      let m=await api('abonnements?user_id=eq.'+session.user.id+'&select=id');
+      let b=document.getElementById('subBtn');
+      if(b&&Array.isArray(m)&&m.length){b.textContent='Abonné ✅';b.style.background='#128C7E';}
+    }
+  }catch(e){}
+}
+async function toggleSub(){
+  if(!session){alert('Connecte-toi d\'abord pour t\'abonner 🔔');document.getElementById('community').scrollIntoView({behavior:'smooth'});return;}
+  let b=document.getElementById('subBtn');b.disabled=true;
+  try{
+    let m=await api('abonnements?user_id=eq.'+session.user.id+'&select=id');
+    if(Array.isArray(m)&&m.length){
+      await api('abonnements?user_id=eq.'+session.user.id,{method:'DELETE'});
+      b.textContent='S\'abonner 🔔';b.style.background='#25D366';
+    }else{
+      await api('abonnements',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({user_id:session.user.id})});
+      b.textContent='Abonné ✅';b.style.background='#128C7E';
+    }
+    loadSub();
+  }catch(e){alert('Erreur, réessaie');}
+  b.disabled=false;
+}
+setTimeout(loadSub,1500);
+</script>
 </body>
 </html>
