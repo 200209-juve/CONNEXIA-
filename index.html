@@ -1848,5 +1848,37 @@ function ajouterModifier(){
 }
 setInterval(ajouterModifier,300);
 </script>
+<style>
+#enteteChat{justify-content:flex-start !important;text-align:left !important}
+#enteteChat span{text-align:left !important}
+.chatPro #chatBox{display:flex !important;flex-direction:column !important;gap:8px !important}
+.chatPro #chatBox > *{max-width:80% !important;width:fit-content !important}
+#barrePro{background:#F0F0F0;padding:8px;display:flex;gap:6px;align-items:center;flex:none}
+#barrePro button{flex:none;width:42px;height:42px;border-radius:50%;border:none;font-size:19px;background:transparent}
+#barrePro #chatInput{flex:1;border-radius:24px;border:none;padding:13px 16px;font-size:15px;background:#fff;min-width:0}
+</style>
+<script>
+function barrePropre(){
+  let section=document.querySelector('.chatPro');
+  let box=document.getElementById('chatBox');
+  let input=document.getElementById('chatInput');
+  if(!section||!box||!input||document.getElementById('barrePro'))return;
+  let barre=document.createElement('div');
+  barre.id='barrePro';
+  section.appendChild(barre);
+  let boutons=[...document.querySelectorAll('button')].filter(b=>b.offsetParent!==null);
+  let trouver=function(txt){return boutons.find(b=>b.textContent.includes(txt));};
+  let emoji=trouver('😊'), trombone=trouver('📎'), camera=trouver('📷'), micro=trouver('🎤'), envoyer=trouver('↑');
+  if(emoji)barre.appendChild(emoji);
+  barre.appendChild(input);
+  if(trombone)barre.appendChild(trombone);
+  if(camera)barre.appendChild(camera);
+  if(micro)barre.appendChild(micro);
+  if(envoyer)barre.appendChild(envoyer);
+  section.querySelectorAll(':scope > *:not(#enteteChat):not(#chatBox):not(#barrePro)').forEach(function(el){el.style.display='none';});
+  box.scrollTop=box.scrollHeight;
+}
+setInterval(barrePropre,700);
+</script>
 </body>
 </html>
