@@ -2071,5 +2071,55 @@ document.addEventListener('click',function(e){
   }
 },true);
 </script>
+<style>
+#barreWA2{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9996;background:#0B141A;padding:7px 8px;gap:8px;align-items:center}
+#piluleWA2{flex:1;background:#202C33;border-radius:28px;display:flex;align-items:center;padding:4px 8px;min-width:0}
+#piluleWA2 span{font-size:22px;padding:7px;color:#8696A0;flex:none}
+#messageWA{flex:1;background:transparent;border:none;color:#fff;font-size:16px;padding:11px 4px;min-width:0;outline:none}
+#messageWA::placeholder{color:#8696A0}
+#rondVert2{width:52px;height:52px;border-radius:50%;background:#00A884;color:#fff;border:none;font-size:22px;flex:none}
+</style>
+<script>
+function barreClavier(){
+  let section=document.querySelector('.chatPro');
+  let barre=document.getElementById('barreWA2');
+  if(!section){if(barre)barre.remove();return;}
+  if(barre)return;
+  barre=document.createElement('div');
+  barre.id='barreWA2';
+  barre.innerHTML='<div id="piluleWA2"><span>😊</span><input id="messageWA" type="text" placeholder="Message" autocomplete="off"><span>📎</span><span>📷</span></div><button id="rondVert2">🎤</button>';
+  document.body.appendChild(barre);
+  let monInput=document.getElementById('messageWA');
+  let rond=document.getElementById('rondVert2');
+  monInput.addEventListener('input',function(){
+    let orig=document.getElementById('chatInput');
+    if(orig){orig.value=monInput.value;orig.dispatchEvent(new Event('input',{bubbles:true}));}
+    rond.textContent=monInput.value.trim()?'➤':'🎤';
+  });
+  rond.onclick=function(){
+    if(monInput.value.trim()){
+      let envoyer=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='↑');
+      if(envoyer)envoyer.click();
+      monInput.value='';rond.textContent='🎤';
+    }
+  };
+  monInput.addEventListener('keydown',function(e){
+    if(e.key==='Enter')rond.click();
+  });
+}
+setInterval(barreClavier,600);
+document.addEventListener('click',function(e){
+  let entete=document.getElementById('enteteChat');
+  if(!entete||!entete.contains(e.target))return;
+  if(e.target!==entete.firstElementChild)return;
+  let section=document.querySelector('.chatPro');
+  if(section)section.classList.remove('chatPro');
+  let barre=document.getElementById('barreWA2');
+  if(barre)barre.remove();
+  let amis=[...document.querySelectorAll('button,a,div')].find(el=>
+    el.children.length<3&&el.textContent.includes('Aller chez tes amis'));
+  if(amis){amis.click();amis.scrollIntoView();}
+},true);
+</script>
 </body>
 </html>
