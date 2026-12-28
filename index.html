@@ -2663,26 +2663,5 @@ document.getElementById('menuMsg').addEventListener('click',async function(e){
   document.getElementById('fermerBarre').click();
 },true);
 </script>
-<script>
-async function trouverMsg(){
-  if(!msgSel||!window.sb)return null;
-  var r=await sb.from('messages').select('*')
-    .order('id',{ascending:false}).limit(100);
-  if(!r.data)return null;
-  var audio=msgSel.querySelector('audio');
-  if(audio){
-    var audios=[].slice.call(document.querySelectorAll('audio'));
-    var depuisFin=audios.length-1-audios.indexOf(audio);
-    var vocaux=r.data.filter(function(m){return m.content.startsWith('data:audio');});
-    return vocaux[depuisFin]||null;
-  }
-  var texte=msgSel.textContent.replace(/\s+/g,' ').trim().toLowerCase();
-  for(var i=0;i<r.data.length;i++){
-    var c=(r.data[i].content||'').trim().toLowerCase();
-    if(c&&!c.startsWith('data:')&&(texte.includes(c)||c.includes(texte)))return r.data[i];
-  }
-  return null;
-}
-</script>
 </body>
 </html>
