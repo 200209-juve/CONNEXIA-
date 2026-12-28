@@ -2738,5 +2738,18 @@ $('chatMic').onclick=async function(){
 };
 })();
 </script>
-</body>
+<script>
+(function(){
+var b=document.getElementById('chatBtn');
+b.style.background='#7C3AED';
+b.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>';
+b.onclick=async function(){
+ try{
+  if(typeof sb==='undefined'){alert('sb introuvable');return;}
+  var u=await sb.auth.getUser();
+  if(!u.data.user){alert('Pas connecté');return;}
+  document.getElementById('chatBox').style.display='flex';
+  alert('Connecté, discussion ouverte');
+ }catch(e){alert('Erreur
+                 </body>
 </html>
