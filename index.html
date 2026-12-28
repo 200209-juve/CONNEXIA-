@@ -1269,5 +1269,92 @@ function boutonRetourChat(){
 boutonRetourChat();
 setInterval(boutonRetourChat,2000);
 </script>
+<script>
+function ameliorerChat(){
+  let area=document.getElementById('chatArea');
+  let input=document.getElementById('chatInput');
+  if(!area||!input)return;
+  if(!document.getElementById('btnRetourDiscussion')){
+    let retour=document.createElement('button');
+    retour.id='btnRetourDiscussion';
+    retour.textContent='← Retour';
+    retour.style.cssText='background:#7C3AED;color:#fff;border:none;padding:9px 16px;border-radius:12px;font-weight:700;margin-bottom:10px;cursor:pointer';
+    retour.onclick=function(){
+      area.style.display='none';
+      let amis=document.getElementById('friends');
+      if(amis)amis.scrollIntoView({behavior:'smooth'});
+    };
+    area.insertBefore(retour,area.firstChild);
+  }
+  let row=input.parentElement;
+  if(row&&!document.getElementById('btnVocal')){
+    let fichier=document.createElement('input');
+    fichier.type='file';
+    fichier.id='fichierChat';
+    fichier.accept='image/*,audio/*,.pdf,.doc,.docx';
+    fichier.style.display='none';
+    fichier.onchange=function(){
+      let f=fichier.files[0];
+      if(!f)return;
+      if(f.size>700000){alert('Fichier trop lourd, maximum 700 Ko.');return;}
+      let lecteur=new FileReader();
+      lecteur.onload=function(){input.value=lecteur.result;sendMsg();};
+      lecteur.readAsDataURL(f);
+    };
+    row.appendChild(fichier);
+    let trombone=document.createElement('button');
+    trombone.textContent='📎';
+    trombone.title='Envoyer une image ou un fichier';
+    trombone.style.cssText='background:#EDE9FE;border:none;padding:10px 12px;border-radius:12px;cursor:pointer;font-size:17px';
+    trombone.onclick=function(){fichier.click();};
+    row.insertBefore(trombone,input);
+    let vocal=document.createElement('button');
+    vocal.id='btnVocal';
+    vocal.textContent='🎤';
+    vocal.title='Note vocale';
+    vocal.style.cssText='background:#EDE9FE;border:none;padding:10px 12px;border-radius:12px;cursor:pointer;font-size:17px';
+    let enregistreur=null,morceaux=[];
+    vocal.onclick=async function(){
+      if(enregistreur&&enregistreur.state==='recording'){enregistreur.stop();return;}
+      try{
+        let flux=await navigator.mediaDevices.getUserMedia({audio:true});
+        enregistreur=new MediaRecorder(flux);
+        morceaux=[];
+        enregistreur.ondataavailable=e=>morceaux.push(e.data);
+        enregistreur.onstop=function(){
+          flux.getTracks().forEach(t=>t.stop());
+          vocal.textContent='🎤';
+          vocal.style.background='#EDE9FE';
+          let blob=new Blob(morceaux,{type:'audio/webm'});
+          if(blob.size>700000){alert('Vocal trop long, fais plus court.');return;}
+          let lecteur=new FileReader();
+          lecteur.onload=function(){input.value=lecteur.result;sendMsg();};
+          lecteur.readAsDataURL(blob);
+        };
+        enregistreur.start();
+        vocal.textContent='⏹';
+        vocal.style.background='#FECACA';
+      }catch(e){alert('Autorise le micro pour envoyer un vocal.');}
+    };
+    row.insertBefore(vocal,input);
+  }
+  let box=document.getElementById('chatBox');
+  if(box){
+    box.querySelectorAll('*').forEach(function(el){
+      if(el.children.length>0)return;
+      let t=el.textContent.trim();
+      if(t.startsWith('data:image')){
+        el.innerHTML='<img src="'+t+'" style="max-width:220px;border-radius:12px">';
+      }else if(t.startsWith('data:audio')){
+        el.innerHTML='<audio controls src="'+t+'" style="max-width:230px"></audio>';
+      }else if(t.startsWith('data:application')){
+        el.innerHTML='<a href="'+t+'" download="document" style="font-weight:700">📄 Ouvrir le document</a>';
+      }
+    });
+  }
+}
+ameliorerChat();
+setInterval(ameliorerChat,1500);
+</script>
 </body>
 </html>
