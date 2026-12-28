@@ -2430,5 +2430,22 @@ btnCmd.onclick=function(){var o=document.getElementById('myOrders');if(o)o.scrol
 document.body.appendChild(btnCmd);
 setInterval(compteARebours,1500);
 </script>
+<style>
+.petitBas{max-width:46vw !important;left:auto !important;white-space:nowrap;overflow:hidden}
+</style>
+<script>
+function boutonsDiscrets(){
+  var dansDiscussion=document.getElementById('chatArea').style.display==='flex';
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('Inviter')||b.textContent.includes('Scanner')){
+      b.classList.add('petitBas');
+      b.style.setProperty('width','auto','important');
+      if(dansDiscussion)b.style.setProperty('display','none','important');
+      else if(b.textContent.includes('Inviter'))b.style.setProperty('display','block','important');
+    }
+  });
+}
+setInterval(boutonsDiscrets,800);
+</script>
 </body>
 </html>
