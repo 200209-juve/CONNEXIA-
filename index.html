@@ -1704,5 +1704,18 @@ function garderPositionChat(){
 garderPositionChat();
 setInterval(garderPositionChat,1500);
 </script>
+<script>
+function retourEnBas(){
+  let boutons=[...document.querySelectorAll('button')];
+  let retour=boutons.find(b=>b.textContent.trim().includes('Retour')&&b.offsetParent!==null);
+  let input=document.getElementById('chatInput');
+  if(!retour||!input||retour.dataset.enBas)return;
+  let barre=input.parentElement;
+  barre.parentElement.insertBefore(retour,barre.nextSibling);
+  retour.dataset.enBas='1';
+  retour.style.cssText='display:block;width:100%;padding:13px;margin:10px 0;border:none;border-radius:14px;background:#7C3AED;color:#fff;font-weight:800;font-size:15px';
+}
+setInterval(retourEnBas,800);
+</script>
 </body>
 </html>
