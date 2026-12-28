@@ -1076,8 +1076,8 @@ async function scannerConnecte(){
   }catch(e){}
   btn.style.display='';
 }
-scannerConnecte();
-setInterval(scannerConnecte,3000);
+//scannerConnecte();
+//setInterval(scannerConnecte,3000);
 </script>
 <script>
 function cacherInformerVendeur(){
@@ -1122,6 +1122,34 @@ async function mesVentes(){
 }
 mesVentes();
 setInterval(mesVentes,10000);
+</script>
+<script>
+async function scannerSiPublie(){
+  let btn=null;
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('Scanner ticket'))btn=b;
+  });
+  if(!btn)return;
+  if(typeof myProfile==='undefined'||!myProfile||!myProfile.whatsapp){
+    btn.style.display='none';return;
+  }
+  let monNum=myProfile.whatsapp.replace(/\D/g,'');
+  if(monNum.includes('51589091')){btn.style.display='';return;}
+  btn.style.display='none';
+  if(typeof SB==='undefined'||typeof KEY==='undefined')return;
+  let tables=['items','annonces','publications','evenements','produits','listings','posts'];
+  for(let t of tables){
+    try{
+      let r=await fetch(SB+'/rest/v1/'+t+'?whatsapp=eq.'+encodeURIComponent(myProfile.whatsapp)+'&select=id&limit=1',{
+        headers:{apikey:KEY,Authorization:'Bearer '+KEY}
+      });
+      let data=await r.json();
+      if(Array.isArray(data)&&data.length>0){btn.style.display='';return;}
+    }catch(e){}
+  }
+}
+scannerSiPublie();
+setInterval(scannerSiPublie,5000);
 </script>
 </body>
 </html>
