@@ -535,5 +535,23 @@ async function toggleSub(){
 }
 setTimeout(loadSub,1500);
 </script>
+<script>
+async function toggleSub(){
+  if(!session){alert('Connecte-toi d\'abord pour t\'abonner 🔔');document.getElementById('community').scrollIntoView({behavior:'smooth'});return;}
+  let b=document.getElementById('subBtn');b.disabled=true;
+  try{
+    let m=await api('abonnements?user_id=eq.'+session.user.id+'&select=id');
+    if(Array.isArray(m)&&m.length){
+      window.open('https://whatsapp.com/channel/0029VbE7dN377qVaHTcy6y3T','_blank');
+    }else{
+      await api('abonnements',{method:'POST',headers:{'Prefer':'return=minimal','Content-Type':'application/json'},body:JSON.stringify({user_id:session.user.id})});
+      b.textContent='Abonné ✅';b.style.background='#128C7E';
+      loadSub();
+      window.open('https://whatsapp.com/channel/0029VbE7dN377qVaHTcy6y3T','_blank');
+    }
+  }catch(e){alert('Erreur : '+e.message);}
+  b.disabled=false;
+}
+</script>
 </body>
 </html>
