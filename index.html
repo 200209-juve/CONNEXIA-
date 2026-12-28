@@ -1821,5 +1821,32 @@ setInterval(function(){
   document.body.classList.toggle('chatOuvert',!!ouvert);
 },500);
 </script>
+<style>
+.chatPro > *:not(#enteteChat):not(#chatBox):not(.barreEcriture){display:none !important}
+</style>
+<script>
+function ajouterModifier(){
+  let menu=document.getElementById('menuMessage');
+  if(!menu||document.getElementById('mmModifier'))return;
+  let boutons=[...menu.querySelectorAll('button')];
+  let transferer=boutons.find(b=>b.textContent.trim()==='Transférer');
+  if(!transferer)return;
+  let modif=document.createElement('button');
+  modif.id='mmModifier';
+  modif.textContent='Modifier';
+  modif.style.cssText='display:block;width:100%;padding:13px;border:none;background:#F5F3FF;border-radius:12px;margin:5px 0;font-weight:700;color:#1F1147;font-size:16px';
+  modif.onclick=function(){
+    let copier=boutons.find(b=>b.textContent.trim()==='Copier');
+    if(copier)copier.click();
+    setTimeout(async function(){
+      let input=document.getElementById('chatInput');
+      try{input.value=await navigator.clipboard.readText();}catch(e){}
+      input.focus();
+    },300);
+  };
+  transferer.parentElement.insertBefore(modif,transferer.nextSibling);
+}
+setInterval(ajouterModifier,300);
+</script>
 </body>
 </html>
