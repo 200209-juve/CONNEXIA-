@@ -1922,5 +1922,24 @@ function styleWhatsApp(){
 }
 setInterval(styleWhatsApp,800);
      </script>
+<script>
+let debutAppui=0,cibleAppui=null,minuteurAppui=null;
+document.addEventListener('touchstart',function(e){
+  let box=document.getElementById('chatBox');
+  if(!box||!box.contains(e.target))return;
+  debutAppui=Date.now();
+  cibleAppui=e.target;
+  clearTimeout(minuteurAppui);
+  minuteurAppui=setTimeout(function(){
+    cibleAppui.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  },5000);
+},true);
+document.addEventListener('touchend',function(){clearTimeout(minuteurAppui);},true);
+document.addEventListener('touchmove',function(){clearTimeout(minuteurAppui);debutAppui=0;},true);
+setInterval(function(){
+  let menu=document.getElementById('menuMessage');
+  if(menu&&debutAppui&&Date.now()-debutAppui<4900)menu.remove();
+},100);
+</script>
 </body>
 </html>
