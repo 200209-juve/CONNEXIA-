@@ -2181,5 +2181,71 @@ function iconesFonctionnelles(){
 }
 setInterval(iconesFonctionnelles,600);
 </script>
+<script>
+function envoyerDonnee(dataUrl){
+  let orig=document.getElementById('chatInput');
+  if(!orig)return;
+  orig.value=dataUrl;
+  orig.dispatchEvent(new Event('input',{bubbles:true}));
+  let envoyer=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='↑');
+  if(envoyer)envoyer.click();
+  orig.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  let box=document.getElementById('chatBox');
+  if(box)setTimeout(function(){box.scrollTop=box.scrollHeight;},400);
+}
+function choisirFichier(accept,capture){
+  let inp=document.createElement('input');
+  inp.type='file';inp.accept=accept;
+  if(capture)inp.capture='environment';
+  inp.onchange=function(){
+    let f=inp.files[0];
+    if(!f)return;
+    let lecteur=new FileReader();
+    lecteur.onload=function(){envoyerDonnee(lecteur.result);};
+    lecteur.readAsDataURL(f);
+  };
+  inp.click();
+}
+let enregistreur=null,morceaux=[];
+async function basculerVocal(rond){
+  if(enregistreur&&enregistreur.state==='recording'){
+    enregistreur.stop();
+    rond.textContent='🎤';rond.style.background='#00A884';
+    return;
+  }
+  try{
+    let flux=await navigator.mediaDevices.getUserMedia({audio:true});
+    enregistreur=new MediaRecorder(flux);
+    morceaux=[];
+    enregistreur.ondataavailable=function(e){morceaux.push(e.data);};
+    enregistreur.onstop=function(){
+      flux.getTracks().forEach(t=>t.stop());
+      let blob=new Blob(morceaux,{type:enregistreur.mimeType});
+      let lecteur=new FileReader();
+      lecteur.onload=function(){envoyerDonnee(lecteur.result);};
+      lecteur.readAsDataURL(blob);
+    };
+    enregistreur.start();
+    rond.textContent='⏹';rond.style.background='#E53935';
+  }catch(e){alert('Autorise le micro pour envoyer un vocal');}
+}
+function boutonsRepris(){
+  let pilule=document.getElementById('piluleWA2');
+  if(!pilule||pilule.dataset.repris)return;
+  pilule.dataset.repris='1';
+  let icones=pilule.querySelectorAll('span');
+  if(icones[1])icones[1].onclick=function(){choisirFichier('image/*,.pdf,.doc,.docx,.txt',false);};
+  if(icones[2])icones[2].onclick=function(){choisirFichier('image/*',true);};
+  let rond=document.getElementById('rondVert2');
+  let monInput=document.getElementById('messageWA');
+  rond.onclick=function(){
+    if(monInput.value.trim()){
+      envoyerDonnee(monInput.value);
+      monInput.value='';rond.textContent='🎤';
+    }else basculerVocal(rond);
+  };
+}
+setInterval(boutonsRepris,600);
+</script>
 </body>
 </html>
