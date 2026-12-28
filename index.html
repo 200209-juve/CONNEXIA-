@@ -1979,5 +1979,40 @@ function forcerWhatsApp(){
 }
 setInterval(forcerWhatsApp,600);
                            </script>
+<style>
+#enteteChat{background:#0B141A !important;padding:12px 14px !important}
+#enteteChat .nomWA small{display:none !important}
+.chatPro #chatBox{
+  background-color:#0B141A !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.05'%3E%3Ccircle cx='25' cy='25' r='12'/%3E%3Crect x='65' y='15' width='34' height='22' rx='8'/%3E%3Cpath d='M20 85 q15 -18 30 0 q-15 10 -30 0'/%3E%3Ccircle cx='90' cy='85' r='14'/%3E%3Cpath d='M55 55 l8 8 M63 55 l-8 8'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-size:120px 120px !important;
+}
+.vocalPro{min-width:270px !important;gap:10px !important;padding:4px 2px !important}
+.vocalPro button{background:transparent !important;color:#AEBAC1 !important;width:34px !important;height:34px !important;font-size:24px !important}
+.vocalPro span span{width:2px !important;background:#8696A0 !important;transform:scaleY(1) !important}
+.vocalDuree{color:#AEBAC1 !important}
+#piluleWA{background:#1F2C34 !important}
+#rondVert{background:#1F2C34 !important}
+</style>
+<script>
+function commeCapture(){
+  let entete=document.getElementById('enteteChat');
+  if(entete&&entete.dataset.complet&&!entete.dataset.capture){
+    entete.dataset.capture='1';
+    let icones=entete.querySelectorAll('.iconeWA');
+    if(icones[1])icones[1].textContent='🔒';
+    if(icones[2])icones[2].style.display='none';
+  }
+  document.querySelectorAll('.vocalPro').forEach(function(v){
+    if(v.dataset.capture)return;
+    v.dataset.capture='1';
+    let photo=document.createElement('span');
+    photo.textContent='👤';
+    photo.style.cssText='width:44px;height:44px;border-radius:50%;background:#6B7C85;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none';
+    v.insertBefore(photo,v.firstChild);
+  });
+}
+setInterval(commeCapture,700);
+</script>
 </body>
 </html>
