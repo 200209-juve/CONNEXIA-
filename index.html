@@ -2247,5 +2247,14 @@ function boutonsRepris(){
 }
 setInterval(boutonsRepris,600);
 </script>
+<script>
+for(let i=1;i<10000;i++){clearInterval(i);}
+setInterval(function(){
+  let box=document.getElementById('chatBox');
+  let barre=document.getElementById('barreWA2');
+  if(box&&box.offsetParent!==null&&barre)barre.style.display='flex';
+  if((!box||box.offsetParent===null)&&barre)barre.style.display='none';
+},2000);
+</script>
 </body>
 </html>
