@@ -1266,8 +1266,8 @@ function boutonRetourChat(){
     zone.insertBefore(btn,zone.firstChild);
   });
 }
-boutonRetourChat();
-setInterval(boutonRetourChat,2000);
+//boutonRetourChat();
+//setInterval(boutonRetourChat,2000);
 </script>
 <script>
 function ameliorerChat(){
@@ -1355,6 +1355,54 @@ function ameliorerChat(){
 }
 ameliorerChat();
 setInterval(ameliorerChat,1500);
+</script>
+<style>
+#chatInput{flex:1}
+</style>
+<script>
+function nettoyer(){
+  document.querySelectorAll('.btnRetourChat').forEach(e=>e.remove());
+  let mv=document.getElementById('mesVentes');
+  if(mv)mv.remove();
+  let area=document.getElementById('chatArea');
+  let titre=document.getElementById('chatTitle');
+  if(area&&titre&&!document.getElementById('flecheRetour')){
+    let fleche=document.createElement('button');
+    fleche.id='flecheRetour';
+    fleche.textContent='←';
+    fleche.style.cssText='background:#EDE9FE;color:#7C3AED;border:none;width:38px;height:38px;border-radius:50%;font-size:20px;font-weight:900;cursor:pointer;margin-right:8px;vertical-align:middle';
+    fleche.onclick=function(){area.style.display='none';};
+    titre.parentElement.insertBefore(fleche,titre);
+    titre.style.display='inline';
+  }
+  let input=document.getElementById('chatInput');
+  if(input){
+    let row=input.parentElement;
+    row.style.display='flex';
+    row.style.gap='6px';
+    row.style.alignItems='center';
+    row.querySelectorAll('button').forEach(function(b){
+      if(b.textContent.includes('📎')||b.textContent.includes('🎤')||b.textContent.includes('⏹')){
+        b.style.width='44px';
+        b.style.height='44px';
+        b.style.flex='none';
+        b.style.padding='0';
+      }
+    });
+  }
+  document.querySelectorAll('.btnMesVentes').forEach(function(b){
+    b.onclick=function(){
+      let cible=null;
+      document.querySelectorAll('h2,h3,h4').forEach(function(h){
+        if(h.textContent.includes('Mes commandes reçues'))cible=h;
+      });
+      if(cible)cible.scrollIntoView({behavior:'smooth'});
+      else alert('Descends dans Communauté pour voir Mes commandes reçues.');
+    };
+  });
+}
+nettoyer();
+setInterval(nettoyer,1500);
 </script>
 </body>
 </html>
