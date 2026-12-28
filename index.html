@@ -1151,5 +1151,42 @@ async function scannerSiPublie(){
 scannerSiPublie();
 setInterval(scannerSiPublie,5000);
 </script>
+<script>
+async function mesVentes2(){
+  let boite=document.getElementById('mesVentes');
+  if(!boite){
+    boite=document.createElement('div');
+    boite.id='mesVentes';
+    boite.className='boiteExtra';
+    let extra=document.getElementById('extraConnexia');
+    if(extra)extra.parentElement.insertBefore(boite,extra);
+    else document.body.appendChild(boite);
+  }
+  if(typeof myProfile==='undefined'||!myProfile||!myProfile.whatsapp){
+    boite.innerHTML='<h3>Mes ventes</h3><p>Connecte-toi pour voir tes ventes.</p>';
+    return;
+  }
+  try{
+    let r=await fetch(SB+'/rest/v1/orders?whatsapp=eq.'+encodeURIComponent(myProfile.whatsapp)+'&select=*',{
+      headers:{apikey:KEY,Authorization:'Bearer '+KEY}
+    });
+    let data=await r.json();
+    if(!Array.isArray(data)){
+      boite.innerHTML='<h3>Mes ventes</h3><p>Erreur : '+JSON.stringify(data)+'</p>';
+      return;
+    }
+    let html='<h3>Mes ventes ('+data.length+')</h3>';
+    if(data.length===0)html+='<p>Aucune vente enregistrée pour ton numéro '+myProfile.whatsapp+'.</p>';
+    data.forEach(function(o){
+      html+='<p style="text-align:left;border-bottom:1px solid #EDE9FE;padding:8px 0"><b>'+(o.acheteur||'Acheteur')+'</b> a commandé <b>'+(o.article||'')+'</b></p>';
+    });
+    boite.innerHTML=html;
+  }catch(e){
+    boite.innerHTML='<h3>Mes ventes</h3><p>Erreur : '+e.message+'</p>';
+  }
+}
+mesVentes2();
+setInterval(mesVentes2,10000);
+</script>
 </body>
 </html>
