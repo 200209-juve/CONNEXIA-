@@ -1941,5 +1941,43 @@ setInterval(function(){
   if(menu&&debutAppui&&Date.now()-debutAppui<4900)menu.remove();
 },100);
 </script>
+<script>
+function forcerWhatsApp(){
+  let section=document.querySelector('.chatPro');
+  let box=document.getElementById('chatBox');
+  let input=document.getElementById('chatInput');
+  if(!section||!box||!input)return;
+  section.style.setProperty('background','#0B141A','important');
+  box.style.setProperty('background','#0B141A','important');
+  let entete=document.getElementById('enteteChat');
+  if(entete){
+    entete.style.setProperty('background','#1F2C34','important');
+    entete.style.setProperty('justify-content','flex-start','important');
+    entete.style.setProperty('text-align','left','important');
+  }
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('Scanner ticket')||b.textContent.includes('Inviter des amis'))
+      b.style.setProperty('display','none','important');
+    if(b.textContent.trim()==='↑'){
+      b.style.setProperty('order','99','important');
+      b.style.setProperty('margin-left','auto','important');
+      b.style.setProperty('background','#00A884','important');
+    }
+  });
+  input.style.setProperty('order','1','important');
+  input.style.setProperty('background','#202C33','important');
+  input.style.setProperty('color','#fff','important');
+  box.querySelectorAll('*').forEach(function(el){
+    if(el.offsetHeight>180&&!el.textContent.trim()&&!el.querySelector('img,video,audio,.vocalPro'))
+      el.style.setProperty('display','none','important');
+    let bg=getComputedStyle(el).backgroundColor;
+    if(bg==='rgb(124, 58, 237)'){
+      el.style.setProperty('background','#005C4B','important');
+      el.style.setProperty('border-radius','10px','important');
+    }
+  });
+}
+setInterval(forcerWhatsApp,600);
+                           </script>
 </body>
 </html>
