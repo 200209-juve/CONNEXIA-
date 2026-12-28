@@ -1686,5 +1686,23 @@ function limiteModifier(){
 }
 setInterval(limiteModifier,300);
 </script>
+<script>
+function garderPositionChat(){
+  let box=document.getElementById('chatBox');
+  if(!box||box.dataset.position)return;
+  box.dataset.position='1';
+  let enBas=true,position=0;
+  box.addEventListener('scroll',function(){
+    position=box.scrollTop;
+    enBas=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  });
+  new MutationObserver(function(){
+    if(enBas)box.scrollTop=box.scrollHeight;
+    else box.scrollTop=position;
+  }).observe(box,{childList:true,subtree:true});
+}
+garderPositionChat();
+setInterval(garderPositionChat,1500);
+</script>
 </body>
 </html>
