@@ -615,5 +615,29 @@ setInterval(function(){
   }
 },1600);
 </script>
+<style>
+.animBtn{animation:none}
+.animBtn.enVue{animation:pulseSub 1.2s ease-in-out 4;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+#subBtn{animation:none}
+#subBtn.enVue{animation:pulseSub 1.2s ease-in-out 4}
+</style>
+<script>
+let observateur=new IntersectionObserver(function(entrees){
+  entrees.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.remove('enVue');
+      void e.target.offsetWidth;
+      e.target.classList.add('enVue');
+    }
+  });
+},{threshold:0.6});
+function observeBoutons(){
+  document.querySelectorAll('.animBtn,#subBtn').forEach(function(b){
+    if(!b.dataset.observe){observateur.observe(b);b.dataset.observe=1;}
+  });
+}
+observeBoutons();
+setInterval(observeBoutons,2000);
+</script>
 </body>
 </html>
