@@ -2459,5 +2459,24 @@ function enleverInformer2(){
 }
 setInterval(enleverInformer2,800);
 </script>
+<script>
+async function abonnesBas(){
+  var els=document.querySelectorAll('p,div,span,small');
+  for(var i=0;i<els.length;i++){
+    if(els[i].textContent.includes('premiers')&&els[i].textContent.includes('abonner')&&els[i].children.length===0){
+      els[i].id='nbAbonnes';
+      els[i].textContent='👥 Abonnés : ...';
+    }
+  }
+  var c=document.getElementById('nbAbonnes');
+  if(c&&window.sb){
+    try{
+      var r=await sb.from('abonnements').select('id',{count:'exact',head:true});
+      if(!r.error)c.textContent='👥 Abonnés : '+r.count;
+    }catch(e){}
+  }
+}
+setInterval(abonnesBas,2000);
+</script>
 </body>
 </html>
