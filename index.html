@@ -2519,5 +2519,32 @@ document.addEventListener('click',async function(e){
   color:#111 !important;
 }
 </style>
+<style>
+@keyframes gonfler{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.08)}
+}
+.gonfle{animation:gonfler .6s ease 4}
+</style>
+<script>
+var vus=new WeakSet();
+var obs=new IntersectionObserver(function(entrees){
+  var delai=0;
+  entrees.forEach(function(en){
+    if(en.isIntersecting&&!vus.has(en.target)){
+      vus.add(en.target);
+      (function(b,d){setTimeout(function(){b.classList.add('gonfle');},d);})(en.target,delai);
+      delai+=700;
+    }
+  });
+},{threshold:.6});
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes("S'abonner")||b.textContent.includes('Acheter mon ticket')){
+      obs.observe(b);
+    }
+  });
+},1500);
+</script>
 </body>
 </html>
