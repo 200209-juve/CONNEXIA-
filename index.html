@@ -891,5 +891,22 @@ function compteRebours(){
 compteRebours();
 setInterval(compteRebours,2000);
 </script>
+<script>
+function rechercheNormale(){
+  document.querySelectorAll('input').forEach(function(i){
+    let ph=(i.placeholder||'').toLowerCase();
+    if(ph.includes('recherch')){
+      let el=i;
+      for(let n=0;n<4;n++){
+        el.style.setProperty('position','static','important');
+        el.style.setProperty('top','auto','important');
+        if(el.parentElement) el=el.parentElement;
+      }
+    }
+  });
+}
+rechercheNormale();
+setInterval(rechercheNormale,500);
+</script>
 </body>
 </html>
