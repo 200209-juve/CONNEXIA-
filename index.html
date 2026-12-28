@@ -2121,5 +2121,24 @@ document.addEventListener('click',function(e){
   if(amis){amis.click();amis.scrollIntoView();}
 },true);
 </script>
+<style>
+#barreWA2{z-index:999999 !important;pointer-events:auto !important}
+#messageWA{pointer-events:auto !important;-webkit-user-select:text !important;user-select:text !important}
+</style>
+<script>
+setInterval(function(){
+  let box=document.getElementById('chatBox');
+  let barre=document.getElementById('barreWA2');
+  if(box&&box.offsetParent!==null&&barre)barre.style.display='flex';
+  let inp=document.getElementById('messageWA');
+  if(inp&&!inp.dataset.clavier){
+    inp.dataset.clavier='1';
+    inp.removeAttribute('readonly');
+    inp.disabled=false;
+    inp.addEventListener('touchend',function(){inp.focus();});
+    inp.addEventListener('click',function(){inp.focus();});
+  }
+},500);
+</script>
 </body>
 </html>
