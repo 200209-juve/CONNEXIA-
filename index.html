@@ -639,5 +639,33 @@ function observeBoutons(){
 observeBoutons();
 setInterval(observeBoutons,2000);
 </script>
+<style>
+@keyframes pulseSub{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.animBtn.enVue{animation:pulseSub 1.2s ease-in-out 4 !important;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+</style>
+<script>
+let obs2=new IntersectionObserver(function(entrees){
+  entrees.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.remove('enVue');
+      void e.target.offsetWidth;
+      e.target.classList.add('enVue');
+    }
+  });
+},{threshold:0.6});
+function chercheBoutons(){
+  document.querySelectorAll('button,a,div,span').forEach(function(b){
+    let t=(b.textContent||'').trim().toLowerCase();
+    if(t.length<40 && (t.includes('acheter')||t.includes('réserver')||t.includes('commander')) && !b.dataset.observe2){
+      b.classList.add('animBtn');
+      b.style.display='inline-block';
+      obs2.observe(b);
+      b.dataset.observe2=1;
+    }
+  });
+}
+chercheBoutons();
+setInterval(chercheBoutons,2000);
+</script>
 </body>
 </html>
