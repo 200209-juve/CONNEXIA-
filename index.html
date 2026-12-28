@@ -2754,5 +2754,17 @@ b.onclick=async function(){
 };
 })();
 </script>
+<script>
+(function(){
+ var w=document.querySelector('a[href*="wa.me"],a[href*="whatsapp"]');
+ if(!w){alert('Bouton vert introuvable');return;}
+ w.style.background='#7c3aed';
+ w.removeAttribute('href');
+ w.onclick=function(e){
+  e.preventDefault();
+  document.getElementById('chatBtn').click();
+ };
+})();
+</script>
 </body>
 </html>
