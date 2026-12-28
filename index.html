@@ -1055,8 +1055,29 @@ async function gererBoutonScanner(){
     }
   }catch(e){}
 }
-gererBoutonScanner();
-setInterval(gererBoutonScanner,5000);
+//gererBoutonScanner();
+//setInterval(gererBoutonScanner,5000);
+</script>
+<script>
+async function scannerConnecte(){
+  let btn=null;
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('Scanner ticket'))btn=b;
+  });
+  if(!btn)return;
+  try{
+    let client=window.supabaseClient||window.sb||window.client||window.supabase;
+    if(client&&client.auth){
+      let session=await client.auth.getSession();
+      let user=session.data.session?session.data.session.user:null;
+      btn.style.display=user?'':'none';
+      return;
+    }
+  }catch(e){}
+  btn.style.display='';
+}
+scannerConnecte();
+setInterval(scannerConnecte,3000);
 </script>
 </body>
 </html>
