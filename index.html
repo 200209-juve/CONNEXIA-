@@ -2766,5 +2766,18 @@ b.onclick=async function(){
  };
 })();
 </script>
+<script>
+setInterval(function(){
+ var w=document.querySelector('a[href*="wa.me"],a[href*="whatsapp"]');
+ if(!w||w.dataset.violet)return;
+ w.dataset.violet='1';
+ w.style.background='#7c3aed';
+ w.removeAttribute('href');
+ w.onclick=function(e){
+  e.preventDefault();
+  document.getElementById('chatBtn').click();
+ };
+},1000);
+</script>
 </body>
 </html>
