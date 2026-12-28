@@ -850,5 +850,46 @@ function toutAjouter(){
 toutAjouter();
 setInterval(toutAjouter,2000);
 </script>
+<style>
+@keyframes clignote{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.06)}}
+.badgeRouge{background:#FEE2E2 !important;color:#B91C1C !important;animation:clignote 1s infinite}
+</style>
+<script>
+function lireDate(texte){
+  let mois={'janvier':0,'février':1,'fevrier':1,'mars':2,'avril':3,'mai':4,'juin':5,'juillet':6,'août':7,'aout':7,'septembre':8,'octobre':9,'novembre':10,'décembre':11,'decembre':11};
+  texte=texte.toLowerCase();
+  let m=texte.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m)return new Date(+m[3],+m[2]-1,+m[1]);
+  m=texte.match(/(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(\d{4})/);
+  if(m)return new Date(+m[3],mois[m[2]],+m[1]);
+  m=texte.match(/(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(\d{4})/);
+  if(m)return new Date(+m[2],mois[m[1]],1);
+  return null;
+}
+function compteRebours(){
+  document.querySelectorAll('.badgePlaces').forEach(function(badge){
+    let carte=badge;
+    for(let i=0;i<6;i++){
+      if(carte.parentElement && (carte.parentElement.textContent.match(/acheter mon ticket/gi)||[]).length<=1) carte=carte.parentElement;
+    }
+    let date=lireDate(carte.textContent);
+    if(!date)return;
+    let diff=date-new Date();
+    let jours=Math.ceil(diff/86400000);
+    let heures=Math.ceil(diff/3600000);
+    badge.classList.remove('badgeRouge');
+    if(diff<0){badge.textContent='✅ Événement passé';}
+    else if(heures<=24){badge.textContent='🔴 C\'est aujourd\'hui, dépêche-toi !';badge.classList.add('badgeRouge');}
+    else if(jours<=7){badge.textContent='🔴 Plus que '+jours+' jour'+(jours>1?'s':'')+', dépêche-toi !';badge.classList.add('badgeRouge');}
+    else if(jours<30){badge.textContent='⏳ Plus que '+jours+' jours';}
+    else{
+      let m=Math.round(jours/30);
+      badge.textContent='⏳ Plus que '+m+' mois';
+    }
+  });
+}
+compteRebours();
+setInterval(compteRebours,2000);
+</script>
 </body>
 </html>
