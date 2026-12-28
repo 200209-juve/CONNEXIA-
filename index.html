@@ -1563,5 +1563,49 @@ function reparerChat(){
 reparerChat();
 setInterval(reparerChat,1500);
 </script>
+<style>
+#menuMessage button{
+  color:#1F1147 !important;
+  font-size:16px !important;
+}
+#menuMessage{
+  box-shadow:0 12px 44px rgba(0,0,0,.35) !important;
+}
+</style>
+<script>
+function menuLisible(){
+  let menu=document.getElementById('menuMessage');
+  if(!menu){
+    let flou=document.getElementById('fondFlouMenu');
+    if(flou)flou.remove();
+    return;
+  }
+  if(!document.getElementById('fondFlouMenu')){
+    let flou=document.createElement('div');
+    flou.id='fondFlouMenu';
+    flou.style.cssText='position:fixed;inset:0;background:rgba(31,17,71,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:99998';
+    flou.onclick=function(){menu.remove();flou.remove();};
+    document.body.appendChild(flou);
+    menu.style.zIndex='99999';
+  }
+  if(!document.getElementById('mmModifier')){
+    let copier=document.getElementById('mmCopier');
+    let transferer=document.getElementById('mmTransferer');
+    if(copier&&transferer){
+      let modif=document.createElement('button');
+      modif.id='mmModifier';
+      modif.textContent='Modifier';
+      modif.style.cssText='display:block;width:100%;padding:13px;border:none;background:#F5F3FF;border-radius:12px;margin:5px 0;font-weight:700;color:#1F1147';
+      modif.onclick=function(){
+        let input=document.getElementById('chatInput');
+        document.getElementById('mmTransferer').click();
+        if(input)input.focus();
+      };
+      transferer.parentElement.insertBefore(modif,transferer.nextSibling);
+    }
+  }
+}
+setInterval(menuLisible,300);
+</script>
 </body>
 </html>
