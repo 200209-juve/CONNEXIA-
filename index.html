@@ -568,5 +568,35 @@ document.querySelectorAll('button').forEach(function(b){
   }
 });
 </script>
+<script>
+async function loadSub(){
+  try{
+    let r=await api('/rest/v1/abonnements?select=id');
+    let n=Array.isArray(r)?r.length:0;
+    let c=document.getElementById('subCount');
+    if(c)c.textContent=n>0?n+' abonné'+(n>1?'s':'')+' 🔔':'Sois parmi les premiers à t\'abonner 🔔';
+    if(session){
+      let m=await api('/rest/v1/abonnements?user_id=eq.'+session.user.id+'&select=id');
+      let b=document.getElementById('subBtn');
+      if(b&&Array.isArray(m)&&m.length){b.textContent='Abonné ✅';b.style.background='#128C7E';}
+    }
+  }catch(e){}
+}
+async function toggleSub(){
+  if(!session){alert('Connecte-toi d\'abord pour t\'abonner 🔔');document.getElementById('community').scrollIntoView({behavior:'smooth'});return;}
+  let b=document.getElementById('subBtn');b.disabled=true;
+  try{
+    let m=await api('/rest/v1/abonnements?user_id=eq.'+session.user.id+'&select=id');
+    if(!(Array.isArray(m)&&m.length)){
+      await api('/rest/v1/abonnements',{method:'POST',headers:{'Prefer':'return=minimal','Content-Type':'application/json'},body:JSON.stringify({user_id:session.user.id})});
+      b.textContent='Abonné ✅';b.style.background='#128C7E';
+      loadSub();
+    }
+    window.open('https://whatsapp.com/channel/0029VbE7dN377qVaHTcy6y3T','_blank');
+  }catch(e){alert('Erreur : '+e.message);}
+  b.disabled=false;
+}
+setTimeout(loadSub,1500);
+</script>
 </body>
 </html>
