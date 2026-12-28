@@ -2256,5 +2256,46 @@ setInterval(function(){
   if((!box||box.offsetParent===null)&&barre)barre.style.display='none';
 },2000);
 </script>
+<style>
+#ecranDiscussion{position:fixed;inset:0;background:#ECE5DD;z-index:99998;display:none;flex-direction:column}
+#enteteDiscussion{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;font-weight:bold;font-size:17px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#retourDiscussion{font-size:22px;cursor:pointer;background:none;border:none}
+#zoneMessages{flex:1;overflow-y:auto;padding:12px}
+#ecranDiscussion #barreWA2{position:static !important;display:flex !important;padding:8px}
+</style>
+<script>
+function preparerEcran(){
+  if(document.getElementById('ecranDiscussion'))return;
+  let box=document.getElementById('chatBox');
+  let barre=document.getElementById('barreWA2');
+  if(!box||!barre)return;
+  let titre=[...document.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.includes('Discussion avec'));
+  let ecran=document.createElement('div');
+  ecran.id='ecranDiscussion';
+  ecran.innerHTML='<div id="enteteDiscussion"><button id="retourDiscussion">←</button><span id="nomDiscussion">Discussion</span></div><div id="zoneMessages"></div>';
+  document.body.appendChild(ecran);
+  ecran.querySelector('#zoneMessages').appendChild(box);
+  ecran.appendChild(barre);
+  box.style.display='block';
+  if(titre)titre.style.display='none';
+  document.addEventListener('click',function(e){
+    if(e.target.textContent.trim()==='Discuter'){
+      setTimeout(function(){
+        let t=[...document.querySelectorAll('*')].find(x=>x.children.length===0&&x.textContent.includes('Discussion avec'));
+        if(t)document.getElementById('nomDiscussion').textContent=t.textContent.replace('Discussion avec','').trim();
+        ecran.style.display='flex';
+        let zone=document.getElementById('zoneMessages');
+        zone.scrollTop=zone.scrollHeight;
+      },600);
+    }
+  });
+  ecran.querySelector('#retourDiscussion').onclick=function(){
+    ecran.style.display='none';
+    let retour=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Retour'));
+    if(retour)retour.click();
+  };
+}
+setInterval(preparerEcran,1000);
+</script>
 </body>
 </html>
