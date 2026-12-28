@@ -1466,5 +1466,102 @@ function barreWhatsApp(){
 barreWhatsApp();
 setInterval(barreWhatsApp,1500);
 </script>
+<script>
+let enregistreurChat=null,morceauxChat=[];
+async function vocalChat(){
+  let input=document.getElementById('chatInput');
+  let vocal=document.getElementById('btnVocal');
+  if(enregistreurChat&&enregistreurChat.state==='recording'){enregistreurChat.stop();return;}
+  try{
+    let flux=await navigator.mediaDevices.getUserMedia({audio:true});
+    enregistreurChat=new MediaRecorder(flux);
+    morceauxChat=[];
+    enregistreurChat.ondataavailable=e=>morceauxChat.push(e.data);
+    enregistreurChat.onstop=function(){
+      flux.getTracks().forEach(t=>t.stop());
+      if(vocal){vocal.textContent='🎤';vocal.style.background='#25D366';}
+      let blob=new Blob(morceauxChat,{type:'audio/webm'});
+      if(blob.size>700000){alert('Vocal trop long, fais plus court.');return;}
+      let lecteur=new FileReader();
+      lecteur.onload=function(){input.value=lecteur.result;sendMsg();};
+      lecteur.readAsDataURL(blob);
+    };
+    enregistreurChat.start();
+    if(vocal){vocal.textContent='⏹';vocal.style.background='#DC2626';}
+  }catch(e){alert('Autorise le micro dans le navigateur pour le vocal.');}
+}
+function reparerChat(){
+  let input=document.getElementById('chatInput');
+  let vocal=document.getElementById('btnVocal');
+  let fichier=document.getElementById('fichierChat');
+  if(!input||!vocal)return;
+  vocal.onclick=function(){
+    if(input.value.trim()&&!input.value.startsWith('data:')){
+      sendMsg();vocal.textContent='🎤';
+    }else vocalChat();
+  };
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('📎')){
+      b.onclick=function(){
+        if(fichier){fichier.accept='image/*,audio/*,.pdf,.doc,.docx';fichier.click();}
+      };
+    }
+    if(b.textContent.includes('📷')){
+      b.onclick=function(){
+        if(fichier){fichier.accept='image/*';fichier.click();}
+      };
+    }
+  });
+  if(fichier){
+    fichier.onchange=function(){
+      let f=fichier.files[0];
+      if(!f)return;
+      if(f.size>700000){alert('Fichier trop lourd, maximum 700 Ko.');return;}
+      let lecteur=new FileReader();
+      lecteur.onload=function(){input.value=lecteur.result;sendMsg();fichier.value='';};
+      lecteur.readAsDataURL(f);
+    };
+  }
+  let box=document.getElementById('chatBox');
+  if(box&&!box.dataset.appuiLong){
+    box.dataset.appuiLong='1';
+    let minuteur=null;
+    function menuMessage(el){
+      let texte=el.textContent.trim();
+      if(!texte||texte.startsWith('data:'))return;
+      let ancien=document.getElementById('menuMessage');
+      if(ancien)ancien.remove();
+      let menu=document.createElement('div');
+      menu.id='menuMessage';
+      menu.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:10px;z-index:99999;width:240px';
+      menu.innerHTML='<button style="display:block;width:100%;padding:13px;border:none;background:#F5F3FF;border-radius:12px;margin:5px 0;font-weight:700" id="mmCopier">Copier</button>'
+      +'<button style="display:block;width:100%;padding:13px;border:none;background:#F5F3FF;border-radius:12px;margin:5px 0;font-weight:700" id="mmTransferer">Transférer</button>'
+      +'<button style="display:block;width:100%;padding:13px;border:none;background:#FEE2E2;color:#DC2626;border-radius:12px;margin:5px 0;font-weight:700" id="mmSupprimer">Supprimer</button>'
+      +'<button style="display:block;width:100%;padding:13px;border:none;background:#eee;border-radius:12px;margin:5px 0" id="mmFermer">Fermer</button>';
+      document.body.appendChild(menu);
+      document.getElementById('mmCopier').onclick=function(){
+        navigator.clipboard.writeText(texte);menu.remove();alert('Message copié.');
+      };
+      document.getElementById('mmTransferer').onclick=function(){
+        input.value=texte;input.focus();menu.remove();
+      };
+      document.getElementById('mmSupprimer').onclick=function(){
+        el.style.display='none';menu.remove();
+      };
+      document.getElementById('mmFermer').onclick=function(){menu.remove();};
+    }
+    box.addEventListener('touchstart',function(e){
+      let el=e.target;
+      minuteur=setTimeout(function(){menuMessage(el);},600);
+    });
+    box.addEventListener('touchend',function(){clearTimeout(minuteur);});
+    box.addEventListener('contextmenu',function(e){
+      e.preventDefault();menuMessage(e.target);
+    });
+  }
+}
+reparerChat();
+setInterval(reparerChat,1500);
+</script>
 </body>
 </html>
