@@ -2629,5 +2629,39 @@ function champPhoto(){
 }
 setInterval(champPhoto,1200);
 </script>
+<script>
+async function trouverMsg(){
+  if(!msgSel||!window.sb)return null;
+  var audio=msgSel.querySelector('audio');
+  var contenu=audio?audio.src:msgSel.textContent.trim();
+  var r=await sb.from('messages').select('*').eq('content',contenu)
+    .order('id',{ascending:false}).limit(1);
+  return (r.data&&r.data[0])||null;
+}
+document.getElementById('menuMsg').addEventListener('click',async function(e){
+  var a=e.target.dataset.a;
+  if(a!=='supprimer'&&a!=='modifier')return;
+  e.stopImmediatePropagation();e.preventDefault();
+  var m=await trouverMsg();
+  if(!m){alert('Message introuvable dans la base');return;}
+  if(a==='supprimer'){
+    if(!confirm('Supprimer définitivement ?'))return;
+    var r=await sb.from('messages').delete().eq('id',m.id).select();
+    if(r.error||!r.data.length){alert('Suppression refusée : vérifie les policies SQL');return;}
+    msgSel.remove();alert('Supprimé définitivement ✓');
+  }
+  if(a==='modifier'){
+    if(m.content.startsWith('data:')){alert('Un vocal ne se modifie pas');return;}
+    var age=(Date.now()-new Date(m.created_at).getTime())/60000;
+    if(age>15){alert('Trop tard : plus de 15 minutes, comme WhatsApp');return;}
+    var n=prompt('Modifier le message :',m.content);
+    if(!n)return;
+    var r2=await sb.from('messages').update({content:n}).eq('id',m.id).select();
+    if(r2.error||!r2.data.length){alert('Modification refusée : vérifie les policies SQL');return;}
+    msgSel.textContent=n;alert('Modifié ✓');
+  }
+  document.getElementById('fermerBarre').click();
+},true);
+</script>
 </body>
 </html>
