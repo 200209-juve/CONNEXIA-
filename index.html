@@ -1404,5 +1404,67 @@ function nettoyer(){
 nettoyer();
 setInterval(nettoyer,1500);
 </script>
+<script>
+function barreWhatsApp(){
+  let input=document.getElementById('chatInput');
+  if(!input||input.dataset.wa)return;
+  let row=input.parentElement;
+  let vocal=document.getElementById('btnVocal');
+  let fichier=document.getElementById('fichierChat');
+  if(!vocal)return;
+  input.dataset.wa='1';
+  let envoyer=null,trombone=null;
+  row.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.trim()==='Envoyer')envoyer=b;
+    if(b.textContent.includes('📎'))trombone=b;
+  });
+  if(envoyer)envoyer.style.display='none';
+  row.style.cssText='display:flex;align-items:center;gap:8px;background:transparent';
+  let pilule=document.createElement('div');
+  pilule.style.cssText='flex:1;display:flex;align-items:center;background:#F3F0FF;border-radius:28px;padding:4px 8px;min-width:0';
+  row.insertBefore(pilule,input);
+  let smiley=document.createElement('button');
+  smiley.textContent='😊';
+  smiley.style.cssText='background:none;border:none;font-size:22px;width:40px;height:44px;flex:none;cursor:pointer;padding:0';
+  let picker=document.createElement('div');
+  picker.style.cssText='display:none;position:absolute;bottom:70px;left:10px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px;z-index:999;font-size:24px;max-width:280px';
+  ['😀','😂','😍','👍','🙏','🔥','❤️','😎','🎉','👏','😢','🤔'].forEach(function(e){
+    let s=document.createElement('span');
+    s.textContent=e;s.style.cursor='pointer';s.style.margin='4px';
+    s.onclick=function(){input.value+=e;input.focus();input.dispatchEvent(new Event('input'));};
+    picker.appendChild(s);
+  });
+  row.style.position='relative';
+  row.appendChild(picker);
+  smiley.onclick=function(){picker.style.display=picker.style.display==='block'?'none':'block';};
+  pilule.appendChild(smiley);
+  input.style.cssText='flex:1;min-width:0;border:none;background:transparent;padding:12px 4px;font-size:16px;outline:none';
+  input.placeholder='Message';
+  pilule.appendChild(input);
+  if(trombone){
+    trombone.style.cssText='background:none;border:none;font-size:20px;width:38px;height:44px;flex:none;cursor:pointer;padding:0';
+    pilule.appendChild(trombone);
+  }
+  let camera=document.createElement('button');
+  camera.textContent='📷';
+  camera.style.cssText='background:none;border:none;font-size:20px;width:38px;height:44px;flex:none;cursor:pointer;padding:0';
+  camera.onclick=function(){
+    if(fichier){fichier.accept='image/*';fichier.click();}
+  };
+  pilule.appendChild(camera);
+  vocal.style.cssText='background:#25D366;color:#fff;border:none;width:54px;height:54px;border-radius:50%;font-size:23px;flex:none;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);padding:0';
+  row.appendChild(vocal);
+  let ancienClic=vocal.onclick;
+  input.addEventListener('input',function(){
+    vocal.textContent=input.value.trim()?'➤':'🎤';
+  });
+  vocal.onclick=function(e){
+    if(input.value.trim()){sendMsg();vocal.textContent='🎤';}
+    else if(ancienClic)ancienClic(e);
+  };
+}
+barreWhatsApp();
+setInterval(barreWhatsApp,1500);
+</script>
 </body>
 </html>
