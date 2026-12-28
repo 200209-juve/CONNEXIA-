@@ -2140,5 +2140,46 @@ setInterval(function(){
   }
 },500);
 </script>
+<style>
+.vocalPro::before{content:none !important;display:none !important}
+</style>
+<script>
+function iconesFonctionnelles(){
+  let pilule=document.getElementById('piluleWA2');
+  if(!pilule||pilule.dataset.branche)return;
+  pilule.dataset.branche='1';
+  let icones=pilule.querySelectorAll('span');
+  let anciens=[...document.querySelectorAll('button')].filter(b=>
+    !document.getElementById('barreWA2').contains(b)&&
+    !b.textContent.includes('Scanner')&&!b.textContent.includes('Inviter')&&
+    !b.textContent.includes('Retour')&&b.textContent.trim()!=='↑');
+  icones.forEach(function(icone,i){
+    icone.style.cursor='pointer';
+    icone.onclick=function(){if(anciens[i])anciens[i].click();};
+  });
+  let rond=document.getElementById('rondVert2');
+  let monInput=document.getElementById('messageWA');
+  rond.onclick=function(){
+    let orig=document.getElementById('chatInput');
+    if(monInput.value.trim()){
+      if(orig){
+        orig.value=monInput.value;
+        orig.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      let envoyer=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='↑');
+      if(envoyer)envoyer.click();
+      if(orig)orig.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      monInput.value='';
+      rond.textContent='🎤';
+      let box=document.getElementById('chatBox');
+      if(box)setTimeout(function(){box.scrollTop=box.scrollHeight;},300);
+    }else{
+      let micro=anciens[anciens.length-1];
+      if(micro)micro.click();
+    }
+  };
+}
+setInterval(iconesFonctionnelles,600);
+</script>
 </body>
 </html>
