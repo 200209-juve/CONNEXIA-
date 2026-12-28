@@ -2364,5 +2364,29 @@ setInterval(preparerEcran,1000);
   }).observe(document.getElementById('chatBox'),{childList:true});
 })();
 </script>
+<style>
+.petitBas{position:fixed;right:10px;z-index:9998;width:auto !important;padding:8px 12px !important;font-size:12px !important;border-radius:20px !important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+</style>
+<script>
+function boutonsPetits(){
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('Scanner')){
+      b.classList.add('petitBas');b.style.bottom='64px';
+      var vendeur=false;
+      if(typeof items!=='undefined'&&typeof myProfile!=='undefined'&&myProfile){
+        vendeur=items.some(function(x){
+          return (myProfile.whatsapp&&x.whatsapp&&String(x.whatsapp).slice(-8)===String(myProfile.whatsapp).slice(-8))
+          ||x.pseudo===myProfile.pseudo||x.owner===myProfile.pseudo;
+        });
+      }
+      b.style.display=vendeur?'block':'none';
+    }
+    if(b.textContent.includes('Inviter')){
+      b.classList.add('petitBas');b.style.bottom='16px';b.style.display='block';
+    }
+  });
+}
+setInterval(boutonsPetits,1500);
+</script>
 </body>
 </html>
