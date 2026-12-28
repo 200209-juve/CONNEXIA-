@@ -685,8 +685,28 @@ function embellirCreateur(){
     p.style.lineHeight='1.65';
   });
 }
-embellirCreateur();
-setInterval(embellirCreateur,2000);
+//embellirCreateur();
+//setInterval(embellirCreateur,2000);
+</script>
+<script>
+function embellir2(){
+  let mots=['CONNEXIA','événements','lieux','produits','services','clients','confiance','opportunités','Événements','Conférences','Lieux','Produits','Prestataires','WhatsApp','vendeur','organisateur','visible par tout le monde','Mon objectif','visibilité','petits commerces','organisateurs','prestataires béninois','simples et rapides','partenariat'];
+  document.querySelectorAll('p').forEach(function(p){
+    let t=p.textContent;
+    if(p.dataset.fait2)return;
+    if(t.includes("J'ai créé CONNEXIA parce")||t.includes('Mon objectif est simple')||t.includes('Tu es vendeur')||t.includes('Pour un partenariat')){
+      p.dataset.fait2=1;
+      let html=p.innerHTML;
+      mots.forEach(function(m){
+        html=html.split(m).join('<strong style="color:#7C3AED;font-size:1.08em">'+m+'</strong>');
+      });
+      p.innerHTML=html;
+      p.style.lineHeight='1.65';
+    }
+  });
+}
+embellir2();
+setInterval(embellir2,2000);
 </script>
 </body>
 </html>
