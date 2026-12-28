@@ -1723,5 +1723,47 @@ setInterval(retourEnBas,800);
 .vocalPro span span{transform:scaleY(.65)}
 .vocalDuree{font-size:11px !important}
 </style>
+<style>
+.chatPro{position:fixed !important;inset:0 !important;z-index:9990 !important;background:#ECE5DD !important;display:flex !important;flex-direction:column !important;margin:0 !important;padding:0 !important;max-width:none !important}
+.chatPro #chatBox{flex:1 !important;overflow-y:auto !important;padding:14px 10px !important;background:#ECE5DD !important;height:auto !important;max-height:none !important}
+.chatPro .barreEcriture{background:#F0F0F0 !important;padding:8px !important;display:flex !important;gap:8px !important;align-items:center !important}
+.chatPro #chatInput{flex:1 !important;border-radius:24px !important;border:none !important;padding:13px 16px !important;font-size:15px !important;background:#fff !important}
+#enteteChat{background:#075E54;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;flex:none}
+#enteteChat button{background:none;border:none;color:#fff;font-size:22px;padding:0;cursor:pointer}
+</style>
+<script>
+function discussionWhatsApp(){
+  let box=document.getElementById('chatBox');
+  let input=document.getElementById('chatInput');
+  if(!box||!input)return;
+  let section=box.parentElement;
+  while(section&&!section.contains(input))section=section.parentElement;
+  if(!section)return;
+  let visible=box.offsetParent!==null;
+  if(!visible){section.classList.remove('chatPro');return;}
+  if(section.classList.contains('chatPro'))return;
+  section.classList.add('chatPro');
+  let retour=[...section.querySelectorAll('button')].find(b=>b.textContent.includes('Retour'));
+  let titre=[...section.querySelectorAll('h1,h2,h3')].find(t=>t.textContent.trim());
+  let entete=document.createElement('div');
+  entete.id='enteteChat';
+  entete.innerHTML='<button id="flecheRetour">←</button><span>'+(titre?titre.textContent.trim():'Discussion')+'</span>';
+  section.insertBefore(entete,section.firstChild);
+  if(titre)titre.style.display='none';
+  if(retour)retour.style.display='none';
+  document.getElementById('flecheRetour').onclick=function(){
+    section.classList.remove('chatPro');
+    entete.remove();
+    if(titre)titre.style.display='';
+    if(retour){retour.style.display='';retour.click();}
+  };
+  let barre=input.parentElement;
+  barre.classList.add('barreEcriture');
+  section.appendChild(barre);
+  section.insertBefore(box,barre);
+  box.scrollTop=box.scrollHeight;
+}
+setInterval(discussionWhatsApp,700);
+</script>
 </body>
 </html>
