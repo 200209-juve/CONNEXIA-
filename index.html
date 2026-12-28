@@ -2602,5 +2602,32 @@ document.getElementById('menuMsg').addEventListener('click',async function(e){
   document.getElementById('fermerBarre').click();
 });
 </script>
+<script>
+function champPhoto(){
+  if(document.getElementById('photoProfil'))return;
+  var pseudo=document.querySelector('input[placeholder*="kevin"]');
+  if(!pseudo)return;
+  var bloc=document.createElement('div');
+  bloc.id='photoProfil';
+  bloc.style.cssText='text-align:center;margin:10px 0 16px';
+  bloc.innerHTML='<img id="aperçuPhoto" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#ede9fe;border:3px solid #7c3aed;display:block;margin:0 auto 8px" src="">'
+    +'<label style="color:#7c3aed;font-weight:bold">📷 Ajouter une photo de profil'
+    +'<input type="file" accept="image/*" id="choixPhoto" style="display:none"></label>';
+  var label=pseudo.previousElementSibling;
+  (label||pseudo).parentNode.insertBefore(bloc,label||pseudo);
+  var sauvee=localStorage.getItem('connexia_photo');
+  if(sauvee)document.getElementById('aperçuPhoto').src=sauvee;
+  document.getElementById('choixPhoto').onchange=function(){
+    var f=this.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      document.getElementById('aperçuPhoto').src=r.result;
+      localStorage.setItem('connexia_photo',r.result);
+    };
+    r.readAsDataURL(f);
+  };
+}
+setInterval(champPhoto,1200);
+</script>
 </body>
 </html>
