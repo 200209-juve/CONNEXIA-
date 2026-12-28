@@ -1028,5 +1028,35 @@ function corrigerEntete(){
 corrigerEntete();
 setInterval(corrigerEntete,2000);
 </script>
+<script>
+async function gererBoutonScanner(){
+  let btn=null;
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.includes('Scanner ticket'))btn=b;
+  });
+  if(!btn)return;
+  btn.style.display='none';
+  try{
+    let client=window.supabaseClient||window.sb||window.client||window.supabase;
+    if(!client||!client.auth)return;
+    let session=await client.auth.getSession();
+    let user=session.data.session?session.data.session.user:null;
+    if(!user)return;
+    let tables=['evenements','events','publications'];
+    let colonnes=['organisateur_id','user_id','createur_id','auteur_id'];
+    for(let t of tables){
+      for(let c of colonnes){
+        let r=await client.from(t).select('id').eq(c,user.id).limit(1);
+        if(!r.error&&r.data&&r.data.length>0){
+          btn.style.display='';
+          return;
+        }
+      }
+    }
+  }catch(e){}
+}
+gererBoutonScanner();
+setInterval(gererBoutonScanner,5000);
+</script>
 </body>
 </html>
