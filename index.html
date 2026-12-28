@@ -2388,5 +2388,47 @@ function boutonsPetits(){
 }
 setInterval(boutonsPetits,1500);
 </script>
+<style>
+.compteJours{display:inline-block;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#ede9fe;color:#5b21b6;margin:6px 0}
+.compteJours.urgent{background:#fee2e2;color:#b91c1c}
+#btnCommandes{position:fixed;left:10px;bottom:16px;z-index:9998;width:auto;padding:8px 12px;font-size:12px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);display:none}
+</style>
+<script>
+var moisFR={janvier:0,'février':1,fevrier:1,mars:2,avril:3,mai:4,juin:5,juillet:6,'août':7,aout:7,septembre:8,octobre:9,novembre:10,'décembre':11,decembre:11};
+function joursRestants(texte){
+  if(!texte)return null;
+  var m=String(texte).toLowerCase().match(/(\d{1,2})\s+([a-zéû]+)\s+(\d{4})/);
+  if(!m||!(m[2] in moisFR))return null;
+  var d=new Date(+m[3],moisFR[m[2]],+m[1]);
+  return Math.ceil((d-new Date().setHours(0,0,0,0))/86400000);
+}
+function estVendeur(){
+  if(typeof items==='undefined'||typeof myProfile==='undefined'||!myProfile)return false;
+  return items.some(function(x){
+    return (myProfile.whatsapp&&x.whatsapp&&String(x.whatsapp).slice(-8)===String(myProfile.whatsapp).slice(-8))
+    ||x.pseudo===myProfile.pseudo||x.owner===myProfile.pseudo;
+  });
+}
+function compteARebours(){
+  document.querySelectorAll('#list .card').forEach(function(carte){
+    if(carte.querySelector('.compteJours'))return;
+    var meta=carte.querySelector('.meta');
+    if(!meta)return;
+    var j=joursRestants(meta.textContent);
+    if(j===null||j<0)return;
+    var badge=document.createElement('span');
+    badge.className='compteJours'+(j<=7?' urgent':'');
+    badge.textContent=j===0?"⏰ C'est aujourd'hui !":j<=7?'🔴 Urgent, plus que '+j+' jour'+(j>1?'s':'')+' pour payer ton ticket':'📅 Plus que '+j+' jours';
+    meta.after(badge);
+  });
+  var btn=document.getElementById('btnCommandes');
+  if(btn)btn.style.display=estVendeur()?'block':'none';
+}
+var btnCmd=document.createElement('button');
+btnCmd.id='btnCommandes';btnCmd.textContent='🧾 Vérifier mes commandes';
+btnCmd.onclick=function(){var o=document.getElementById('myOrders');if(o)o.scrollIntoView({behavior:'smooth'});};
+document.body.appendChild(btnCmd);
+setInterval(compteARebours,1500);
+</script>
 </body>
 </html>
