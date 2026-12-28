@@ -2447,5 +2447,17 @@ function boutonsDiscrets(){
 }
 setInterval(boutonsDiscrets,800);
 </script>
+<style>
+#notifyBtn{display:none !important}
+</style>
+<script>
+function enleverInformer2(){
+  var t=document.getElementById('buyText');
+  if(t)t.textContent=t.textContent.replace('Fais les 2 étapes.','Paie pour valider ta commande.');
+  var p=document.getElementById('payBtn');
+  if(p)p.textContent='Payer CONNEXIA sur WhatsApp';
+}
+setInterval(enleverInformer2,800);
+</script>
 </body>
 </html>
