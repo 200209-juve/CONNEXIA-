@@ -598,5 +598,22 @@ async function toggleSub(){
 }
 setTimeout(loadSub,1500);
 </script>
+<style>
+#subBtn{animation:pulseSub 1.6s ease-in-out infinite;box-shadow:0 4px 18px rgba(37,211,102,.55)}
+@keyframes pulseSub{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.07)}
+}
+</style>
+<script>
+setInterval(function(){
+  let b=document.getElementById('subBtn');
+  if(b&&b.textContent.includes('S\'abonner')){
+    b.textContent='S\'abonner 🔔';
+    setTimeout(function(){if(b.textContent.includes('S\'abonner'))b.textContent='S\'abonner 🛎️';},250);
+    setTimeout(function(){if(b.textContent.includes('S\'abonner'))b.textContent='S\'abonner 🔔';},500);
+  }
+},1600);
+</script>
 </body>
 </html>
