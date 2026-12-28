@@ -999,5 +999,34 @@ setInterval(remplacerEmojis,2000);
   box-shadow:0 6px 20px rgba(124,58,237,.10) !important;
 }
 </style>
+<style>
+#entetePro{
+  background:#fff !important;
+  box-shadow:0 2px 12px rgba(0,0,0,.08) !important;
+  position:sticky !important;
+  top:0 !important;
+  z-index:999 !important;
+}
+</style>
+<script>
+function corrigerEntete(){
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.trim()==='Publier'){
+      let p=b.parentElement;
+      for(let i=0;i<4 && p;i++){
+        if(p.textContent.includes('CONNEXIA')){p.id='entetePro';break;}
+        p=p.parentElement;
+      }
+    }
+    if(b.textContent.includes('Scanner ticket')||b.textContent.includes('Inviter des amis')){
+      b.style.fontSize='13px';
+      b.style.padding='9px 14px';
+      b.style.opacity='0.96';
+    }
+  });
+}
+corrigerEntete();
+setInterval(corrigerEntete,2000);
+</script>
 </body>
 </html>
