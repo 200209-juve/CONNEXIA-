@@ -1607,5 +1607,54 @@ function menuLisible(){
 }
 setInterval(menuLisible,300);
 </script>
+<script>
+function lecteurVocal(src){
+  return '<span class="vocalPro" data-src="'+src+'" style="display:flex;align-items:center;gap:8px;min-width:190px">'
+  +'<button class="vocalPlay" style="background:#fff;color:#7C3AED;border:none;width:38px;height:38px;border-radius:50%;font-size:16px;flex:none;cursor:pointer">▶</button>'
+  +'<span style="display:flex;align-items:center;gap:2px;flex:1">'
+  +[10,18,26,14,22,30,16,24,12,20,28,15,21,11,19,25].map(h=>'<span style="width:3px;height:'+h+'px;background:rgba(255,255,255,.85);border-radius:2px;display:inline-block"></span>').join('')
+  +'</span><span class="vocalDuree" style="font-size:12px">0:00</span></span>';
+}
+function propreVocaux(){
+  let box=document.getElementById('chatBox');
+  if(!box)return;
+  box.querySelectorAll('audio').forEach(function(a){
+    let src=a.getAttribute('src');
+    if(src){a.parentElement.innerHTML=lecteurVocal(src);}
+  });
+  let walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);
+  let noeuds=[];
+  while(walker.nextNode())noeuds.push(walker.currentNode);
+  noeuds.forEach(function(n){
+    let t=n.nodeValue.trim();
+    if(t.startsWith('data:audio')||t.startsWith('data:image')||t.startsWith('data:application')){
+      let parent=n.parentElement;
+      if(t.startsWith('data:audio'))parent.innerHTML=lecteurVocal(t);
+      else if(t.startsWith('data:image'))parent.innerHTML='<img src="'+t+'" style="max-width:220px;border-radius:12px">';
+      else parent.innerHTML='<a href="'+t+'" download="document" style="font-weight:700;color:inherit">📄 Ouvrir le document</a>';
+    }
+  });
+  box.querySelectorAll('.vocalPro').forEach(function(v){
+    if(v.dataset.pret)return;
+    v.dataset.pret='1';
+    let audio=new Audio(v.dataset.src);
+    let btn=v.querySelector('.vocalPlay');
+    let duree=v.querySelector('.vocalDuree');
+    audio.onloadedmetadata=function(){
+      if(isFinite(audio.duration)){
+        let s=Math.round(audio.duration);
+        duree.textContent='0:'+(s<10?'0':'')+s;
+      }
+    };
+    btn.onclick=function(){
+      if(audio.paused){audio.play();btn.textContent='⏸';}
+      else{audio.pause();btn.textContent='▶';}
+    };
+    audio.onended=function(){btn.textContent='▶';};
+  });
+}
+propreVocaux();
+setInterval(propreVocaux,1200);
+</script>
 </body>
 </html>
