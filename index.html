@@ -789,5 +789,66 @@ function petitsBoutons2(){
 petitsBoutons2();
 setInterval(petitsBoutons2,2000);
 </script>
+<style>
+#retourHaut{position:fixed;left:12px;bottom:16px;width:46px;height:46px;border:none;border-radius:50%;background:#7C3AED;color:#fff;font-size:20px;z-index:9999;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.badgePlaces{display:inline-block;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin:4px 0}
+.btnPartage{display:inline-block;background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;margin:4px 0 4px 8px;cursor:pointer}
+.boiteExtra{background:#fff;border-radius:16px;padding:18px;margin:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:left}
+.boiteExtra h3{color:#7C3AED;margin:0 0 10px}
+.faqQ{width:100%;text-align:left;background:#F5F3FF;border:none;padding:12px;border-radius:10px;font-weight:700;margin:6px 0;cursor:pointer}
+.faqR{display:none;padding:8px 12px;line-height:1.6}
+</style>
+<button id="retourHaut" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>
+window.addEventListener('scroll',function(){
+  document.getElementById('retourHaut').style.display=window.scrollY>600?'block':'none';
+});
+function toutAjouter(){
+  document.querySelectorAll('input').forEach(function(i){
+    let ph=(i.placeholder||'').toLowerCase();
+    if(ph.includes('recherch')&&!i.dataset.sticky){
+      i.dataset.sticky=1;
+      let p=i.parentElement;
+      p.style.position='sticky';p.style.top='8px';p.style.zIndex='999';
+    }
+  });
+  document.querySelectorAll('button,a').forEach(function(b){
+    let t=(b.textContent||'').trim().toLowerCase();
+    if(t.includes('acheter')&&t.length<40&&!b.dataset.extra){
+      b.dataset.extra=1;
+      let badge=document.createElement('span');
+      badge.className='badgePlaces';badge.textContent='🔥 Places limitées';
+      b.parentElement.insertBefore(badge,b);
+      let partage=document.createElement('button');
+      partage.className='btnPartage';partage.textContent='Partager';
+      partage.onclick=function(){
+        window.open('https://wa.me/?text='+encodeURIComponent('Regarde cet événement sur CONNEXIA : '+location.href),'_blank');
+      };
+      b.parentElement.insertBefore(partage,b.nextSibling);
+    }
+  });
+  if(!document.getElementById('extraConnexia')){
+    let titres=[...document.querySelectorAll('h1,h2,h3')];
+    let cible=titres.find(e=>e.textContent.includes('Pourquoi'));
+    if(cible){
+      let div=document.createElement('div');div.id='extraConnexia';
+      div.innerHTML='<div class="boiteExtra"><h3>💬 Ils utilisent CONNEXIA</h3><p>« J\'ai publié mon événement et vendu mes tickets sans me déplacer. »<br><strong>— Organisateur à Cotonou</strong></p><p>« Mes produits sont visibles par tout le monde, les clients m\'écrivent sur WhatsApp. »<br><strong>— Vendeuse béninoise</strong></p></div>'
+      +'<div class="boiteExtra"><h3>❓ Questions fréquentes</h3>'
+      +'<button class="faqQ">Comment acheter un ticket ?</button><div class="faqR">Appuie sur Acheter mon ticket, paie, et tu reçois ton ticket à présenter à l\'entrée.</div>'
+      +'<button class="faqQ">Comment publier un événement ou un produit ?</button><div class="faqR">Appuie sur Publier, remplis les informations, et ton annonce devient visible par tout le monde.</div>'
+      +'<button class="faqQ">Comment contacter un vendeur ?</button><div class="faqR">Appuie sur le bouton WhatsApp du vendeur, la discussion s\'ouvre directement.</div></div>';
+      cible.parentElement.insertBefore(div,cible);
+      div.querySelectorAll('.faqQ').forEach(function(q){
+        q.onclick=function(){
+          let r=q.nextElementSibling;
+          r.style.display=r.style.display==='block'?'none':'block';
+        };
+      });
+    }
+  }
+}
+toutAjouter();
+setInterval(toutAjouter,2000);
+</script>
 </body>
 </html>
