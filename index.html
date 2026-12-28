@@ -667,5 +667,26 @@ function chercheBoutons(){
 chercheBoutons();
 setInterval(chercheBoutons,2000);
 </script>
+<script>
+function embellirCreateur(){
+  let titres=[...document.querySelectorAll('h1,h2,h3,div,p')];
+  let titre=titres.find(e=>e.textContent.trim()==="Pourquoi j'ai créé CONNEXIA");
+  if(!titre||titre.dataset.fait)return;
+  titre.dataset.fait=1;
+  let zone=titre;
+  for(let i=0;i<4;i++){ if(zone.parentElement) zone=zone.parentElement; }
+  let mots=['CONNEXIA','événements','lieux','produits','services','clients','confiance','opportunités','Événements','Conférences','Lieux','Produits','Prestataires','WhatsApp','vendeur','organisateur','visible par tout le monde','Mon objectif','visibilité','petits commerces','organisateurs','prestataires béninois','simples et rapides','partenariat'];
+  zone.querySelectorAll('p').forEach(function(p){
+    let html=p.innerHTML;
+    mots.forEach(function(m){
+      html=html.split(m).join('<strong style="color:#7C3AED;font-size:1.08em">'+m+'</strong>');
+    });
+    p.innerHTML=html;
+    p.style.lineHeight='1.65';
+  });
+}
+embellirCreateur();
+setInterval(embellirCreateur,2000);
+</script>
 </body>
 </html>
