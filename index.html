@@ -960,5 +960,44 @@ function remplacerEmojis(){
 remplacerEmojis();
 setInterval(remplacerEmojis,2000);
 </script>
+<style>
+.faqQ{
+  display:flex !important;
+  justify-content:space-between;
+  align-items:center;
+  width:100% !important;
+  text-align:left;
+  background:linear-gradient(90deg,#EDE9FE,#F5F3FF) !important;
+  border:none !important;
+  border-left:5px solid #7C3AED !important;
+  padding:14px 16px !important;
+  border-radius:12px !important;
+  font-size:15px;
+  color:#1F1147 !important;
+  margin:8px 0 !important;
+  box-shadow:0 2px 8px rgba(124,58,237,.12);
+  animation:none !important;
+  transform:none !important;
+}
+.faqQ::after{
+  content:'⌄';
+  color:#7C3AED;
+  font-size:20px;
+  font-weight:900;
+  margin-left:10px;
+}
+.faqR{
+  background:#FAFAFF;
+  border-radius:0 0 12px 12px;
+  padding:12px 16px !important;
+  line-height:1.65;
+  color:#333;
+}
+.boiteExtra{
+  border:1px solid #EDE9FE;
+  border-radius:20px !important;
+  box-shadow:0 6px 20px rgba(124,58,237,.10) !important;
+}
+</style>
 </body>
 </html>
