@@ -1079,5 +1079,17 @@ async function scannerConnecte(){
 scannerConnecte();
 setInterval(scannerConnecte,3000);
 </script>
+<script>
+function cacherInformerVendeur(){
+  document.querySelectorAll('button,a').forEach(function(el){
+    let t=el.textContent.toLowerCase();
+    if(t.includes('informer le vendeur')||t.includes('prévenir le vendeur')||t.includes('prevenir le vendeur')){
+      el.style.display='none';
+    }
+  });
+}
+cacherInformerVendeur();
+setInterval(cacherInformerVendeur,1500);
+</script>
 </body>
 </html>
