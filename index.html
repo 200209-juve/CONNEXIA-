@@ -553,7 +553,7 @@ async function toggleSub(){
   b.disabled=false;
 }
 </script>
-<style>
+<!--<style>
 .searchBox{margin-top:18px !important}
 #subCount{position:relative;z-index:5;margin-bottom:6px !important}
 </style>
@@ -2296,6 +2296,73 @@ function preparerEcran(){
   };
 }
 setInterval(preparerEcran,1000);
+</script>
+-->
+<style>
+#chatArea{position:fixed;inset:0;z-index:9999;background:#ECE5DD;display:none;flex-direction:column;margin:0}
+#chatTitle{background:#fff;margin:0;padding:14px 16px;font-size:17px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#chatTitle button{width:auto;background:none;color:#1d1038;font-size:22px;padding:0 12px 0 0;margin:0}
+#chatBox{flex:1;height:auto !important;background:transparent;border-radius:0;margin:0}
+.bubble.me{background:#DCF8C6;color:#111}
+.bubble img{max-width:100%;border-radius:12px;display:block}
+.chatRow{display:flex;align-items:center;gap:8px;padding:8px;background:transparent}
+.pilule{flex:1;display:flex;align-items:center;background:#fff;border-radius:28px;padding:0 14px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pilule span{font-size:21px;padding:10px 5px;cursor:pointer}
+#chatInput{flex:1;border:none !important;margin:0;padding:13px 6px;outline:none;min-width:0}
+#rond{width:50px;height:50px;flex:none;border-radius:50%;background:#00A884;color:#fff;font-size:21px;display:grid;place-items:center;cursor:pointer}
+</style>
+<script>
+(function(){
+  var area=document.getElementById('chatArea');
+  var titre=document.getElementById('chatTitle');
+  var input=document.getElementById('chatInput');
+  var row=input.parentElement;
+  row.innerHTML='';
+  var pilule=document.createElement('div');pilule.className='pilule';
+  pilule.innerHTML='<span id="icEmoji">😊</span>';
+  pilule.appendChild(input);
+  pilule.insertAdjacentHTML('beforeend','<span id="icClip">📎</span><span id="icCam">📷</span>');
+  var rond=document.createElement('div');rond.id='rond';rond.textContent='🎤';
+  row.appendChild(pilule);row.appendChild(rond);
+  input.placeholder='Message';
+  function envoyerData(d){input.value=d;sendMsg();}
+  function choisir(accept,capture){
+    var f=document.createElement('input');f.type='file';f.accept=accept;
+    if(capture)f.capture='environment';
+    f.onchange=function(){if(!f.files[0])return;var r=new FileReader();r.onload=function(){envoyerData(r.result);};r.readAsDataURL(f.files[0]);};
+    f.click();
+  }
+  document.getElementById('icClip').onclick=function(){choisir('image/*,.pdf,.doc,.docx,.txt',false);};
+  document.getElementById('icCam').onclick=function(){choisir('image/*',true);};
+  document.getElementById('icEmoji').onclick=function(){input.value+='😊';input.focus();rond.textContent='➤';};
+  input.oninput=function(){rond.textContent=input.value.trim()?'➤':'🎤';};
+  var rec=null,morceaux=[];
+  rond.onclick=async function(){
+    if(input.value.trim()){sendMsg();rond.textContent='🎤';return;}
+    if(rec&&rec.state==='recording'){rec.stop();rond.textContent='🎤';rond.style.background='#00A884';return;}
+    try{
+      var flux=await navigator.mediaDevices.getUserMedia({audio:true});
+      rec=new MediaRecorder(flux);morceaux=[];
+      rec.ondataavailable=function(e){morceaux.push(e.data);};
+      rec.onstop=function(){flux.getTracks().forEach(function(t){t.stop();});var r=new FileReader();r.onload=function(){envoyerData(r.result);};r.readAsDataURL(new Blob(morceaux,{type:rec.mimeType}));};
+      rec.start();rond.textContent='⏹';rond.style.background='#E53935';
+    }catch(e){alert('Autorise le micro pour le vocal');}
+  };
+  var vraiOpen=openChat;
+  openChat=function(id,pseudo){
+    vraiOpen(id,pseudo);
+    titre.innerHTML='<button id="retourChat">←</button>'+pseudo;
+    area.style.display='flex';
+    document.getElementById('retourChat').onclick=function(){area.style.display='none';};
+  };
+  new MutationObserver(function(){
+    document.querySelectorAll('#chatBox .bubble').forEach(function(b){
+      var t=b.textContent.trim();
+      if(t.indexOf('data:image')===0)b.innerHTML='<img src="'+t+'">';
+      else if(t.indexOf('data:audio')===0)b.innerHTML='<audio controls src="'+t+'"></audio>';
+    });
+  }).observe(document.getElementById('chatBox'),{childList:true});
+})();
 </script>
 </body>
 </html>
