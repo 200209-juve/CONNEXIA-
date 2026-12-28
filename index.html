@@ -553,5 +553,20 @@ async function toggleSub(){
   b.disabled=false;
 }
 </script>
+<style>
+.searchBox{margin-top:18px !important}
+#subCount{position:relative;z-index:5;margin-bottom:6px !important}
+</style>
+<script>
+document.querySelectorAll('button').forEach(function(b){
+  let t=b.textContent;
+  if(t.includes('Scanner')||t.includes('Inviter')){
+    b.style.position='fixed';b.style.left='16px';b.style.right='16px';
+    b.style.width='calc(100% - 32px)';b.style.margin='0';
+    b.style.borderRadius='30px';b.style.zIndex='999';
+    b.style.bottom=t.includes('Scanner')?'84px':'20px';
+  }
+});
+</script>
 </body>
 </html>
