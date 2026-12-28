@@ -1880,5 +1880,47 @@ function barrePropre(){
 }
 setInterval(barrePropre,700);
 </script>
+<style>
+.chatPro{background:#0B141A !important}
+.chatPro #chatBox{background:#0B141A !important;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px) !important;background-size:22px 22px !important}
+#enteteChat{background:#1F2C34 !important;padding:10px 12px !important}
+#enteteChat .avatarWA{width:40px;height:40px;border-radius:50%;background:#6B7C85;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+#enteteChat .nomWA{flex:1;text-align:left;line-height:1.2}
+#enteteChat .nomWA small{display:block;font-size:12px;font-weight:400;color:#AEBAC1}
+#enteteChat .iconeWA{font-size:20px;padding:0 6px}
+.chatPro .barreEcriture{background:#0B141A !important;padding:8px !important;gap:8px !important}
+.chatPro #chatInput{background:#202C33 !important;color:#fff !important;border-radius:26px !important;padding:14px 18px !important}
+.chatPro #chatInput::placeholder{color:#8696A0}
+</style>
+<script>
+function styleWhatsApp(){
+  let section=document.querySelector('.chatPro');
+  let box=document.getElementById('chatBox');
+  if(!section||!box)return;
+  let entete=document.getElementById('enteteChat');
+  if(entete&&!entete.dataset.wa){
+    entete.dataset.wa='1';
+    let nom=entete.querySelector('span')?entete.querySelector('span').textContent:'Discussion';
+    entete.innerHTML='<button id="flecheRetour">←</button><span class="avatarWA">👤</span><span class="nomWA">'+nom+'<small>en ligne</small></span><span class="iconeWA">📞</span><span class="iconeWA">⋮</span>';
+    let retour=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Retour'));
+    document.getElementById('flecheRetour').onclick=function(){if(retour)retour.click();};
+  }
+  box.querySelectorAll('*').forEach(function(el){
+    let bg=getComputedStyle(el).backgroundColor;
+    if(bg==='rgb(124, 58, 237)'){
+      el.style.background='#005C4B';el.style.color='#fff';
+      el.style.width='fit-content';el.style.maxWidth='80%';
+      el.style.marginLeft='auto';el.style.borderRadius='10px';
+      el.style.padding='8px 11px';el.style.fontSize='15px';
+    }
+    if(bg==='rgb(255, 255, 255)'&&el.textContent.trim()&&el.children.length<4){
+      el.style.background='#202C33';el.style.color='#fff';
+      el.style.width='fit-content';el.style.maxWidth='80%';
+      el.style.borderRadius='10px';el.style.padding='8px 11px';
+    }
+  });
+}
+setInterval(styleWhatsApp,800);
+     </script>
 </body>
 </html>
