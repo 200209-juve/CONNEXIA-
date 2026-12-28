@@ -1188,5 +1188,60 @@ async function mesVentes2(){
 mesVentes2();
 setInterval(mesVentes2,10000);
 </script>
+<script>
+function boutonMesVentes(){
+  if(typeof myProfile==='undefined'||!myProfile)return;
+  document.querySelectorAll('button').forEach(function(b){
+    if(!b.textContent.includes('Modifier'))return;
+    let carte=b.parentElement;
+    for(let i=0;i<6&&carte;i++){
+      if(carte.textContent.includes('Acheter'))break;
+      carte=carte.parentElement;
+    }
+    if(!carte||carte.querySelector('.btnMesVentes'))return;
+    let titreEl=carte.querySelector('h2,h3,h4');
+    let titre=titreEl?titreEl.textContent.trim():'';
+    let btn=document.createElement('button');
+    btn.className='btnMesVentes';
+    btn.textContent='Mes ventes';
+    btn.style.cssText='display:block;width:100%;background:#7C3AED;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;margin-top:10px;cursor:pointer';
+    btn.onclick=function(){ouvrirMesVentes(titre);};
+    carte.appendChild(btn);
+  });
+}
+async function ouvrirMesVentes(titre){
+  let fond=document.createElement('div');
+  fond.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  fond.innerHTML='<div style="background:#fff;border-radius:20px;padding:20px;max-width:500px;width:100%;max-height:85vh;overflow:auto"><h3>Mes ventes</h3><p>'+titre+'</p><p>Chargement...</p><button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;border:none;border-radius:12px;background:#EDE9FE;font-weight:700">Fermer</button></div>';
+  document.body.appendChild(fond);
+  let zone=fond.querySelector('div');
+  try{
+    let r=await fetch(SB+'/rest/v1/orders?whatsapp=eq.'+encodeURIComponent(myProfile.whatsapp)+'&select=*',{
+      headers:{apikey:KEY,Authorization:'Bearer '+KEY}
+    });
+    let data=await r.json();
+    if(!Array.isArray(data))throw new Error(JSON.stringify(data));
+    let debut=titre.split(' ').slice(0,3).join(' ').toLowerCase();
+    let ventes=data.filter(o=>(o.article||'').toLowerCase().includes(debut));
+    if(ventes.length===0)ventes=data;
+    let html='<h3>Mes ventes ('+ventes.length+')</h3><p><b>'+titre+'</b></p>';
+    if(ventes.length===0)html+='<p>Aucune vente pour le moment.</p>';
+    ventes.forEach(function(o){
+      html+='<div style="text-align:left;border:1px solid #EDE9FE;border-radius:12px;padding:12px;margin:10px 0">';
+      Object.keys(o).forEach(function(k){
+        if(k==='id'||!o[k])return;
+        html+='<p style="margin:4px 0"><b>'+k+' :</b> '+o[k]+'</p>';
+      });
+      html+='</div>';
+    });
+    html+='<button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;border:none;border-radius:12px;background:#7C3AED;color:#fff;font-weight:700">Fermer</button>';
+    zone.innerHTML=html;
+  }catch(e){
+    zone.innerHTML='<h3>Mes ventes</h3><p>Erreur : '+e.message+'</p><button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;border:none;border-radius:12px;background:#EDE9FE;font-weight:700">Fermer</button>';
+  }
+}
+boutonMesVentes();
+setInterval(boutonMesVentes,2000);
+</script>
 </body>
 </html>
