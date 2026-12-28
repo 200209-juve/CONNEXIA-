@@ -478,7 +478,7 @@ function sendMsg(){
  if(!content||!chatWith)return;
  $("chatInput").value="";
  api("/rest/v1/messages",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({sender:session.user.id,receiver:chatWith.id,content:content})})
- .then(loadMsgs)..catch(.catch(function(e){alert(e.message);loadMsgs();});
+.then(loadMsgs).catch(function(e){alert(e.message);loadMsgs();});
 }
 function loadOrders(){
  if(!myProfile||!myProfile.whatsapp)return;
