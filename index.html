@@ -2478,5 +2478,35 @@ async function abonnesBas(){
 }
 setInterval(abonnesBas,2000);
 </script>
+<script>
+var CHAINE='https://whatsapp.com/channel/0029VbE7dN377qVaHTcy6y3T';
+async function majNbAbonnes(){
+  var els=document.querySelectorAll('p,div,span,small');
+  for(var i=0;i<els.length;i++){
+    if((els[i].textContent.includes('premiers')||els[i].id==='nbAbonnes')&&els[i].children.length===0){
+      els[i].id='nbAbonnes';
+      if(!els[i].dataset.ok)els[i].textContent='👥 Abonnés : ...';
+    }
+  }
+  var c=document.getElementById('nbAbonnes');
+  if(c&&window.sb){
+    try{
+      var r=await sb.from('abonnements').select('id',{count:'exact',head:true});
+      if(!r.error){c.textContent='👥 Abonnés : '+r.count;c.dataset.ok=1;}
+    }catch(e){}
+  }
+}
+setInterval(majNbAbonnes,2000);
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('button');
+  if(b&&b.textContent.includes("S'abonner")){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    b.textContent='Abonné ✓';
+    try{ if(window.sb)await sb.from('abonnements').insert([{}]); }catch(err){}
+    majNbAbonnes();
+    window.open(CHAINE,'_blank');
+  }
+},true);
+</script>
 </body>
 </html>
