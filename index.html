@@ -1656,5 +1656,35 @@ function propreVocaux(){
 propreVocaux();
 setInterval(propreVocaux,1200);
 </script>
+<script>
+let dernierMessageTouche=null;
+document.addEventListener('touchstart',function(e){
+  let box=document.getElementById('chatBox');
+  if(box&&box.contains(e.target))dernierMessageTouche=e.target;
+},true);
+document.addEventListener('contextmenu',function(e){
+  let box=document.getElementById('chatBox');
+  if(box&&box.contains(e.target))dernierMessageTouche=e.target;
+},true);
+function limiteModifier(){
+  let modif=document.getElementById('mmModifier');
+  if(!modif||!dernierMessageTouche)return;
+  let zone=dernierMessageTouche;
+  let heure=null;
+  for(let i=0;i<5&&zone;i++){
+    let m=zone.textContent.match(/(\d{1,2}):(\d{2})/);
+    if(m){heure=m;break;}
+    zone=zone.parentElement;
+  }
+  if(!heure)return;
+  let maintenant=new Date();
+  let envoi=new Date();
+  envoi.setHours(parseInt(heure[1]),parseInt(heure[2]),0,0);
+  let minutes=(maintenant-envoi)/60000;
+  if(minutes>15||minutes<0)modif.style.display='none';
+  else modif.style.display='block';
+}
+setInterval(limiteModifier,300);
+</script>
 </body>
 </html>
