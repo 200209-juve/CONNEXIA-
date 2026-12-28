@@ -1243,5 +1243,31 @@ async function ouvrirMesVentes(titre){
 boutonMesVentes();
 setInterval(boutonMesVentes,2000);
 </script>
+<script>
+function boutonRetourChat(){
+  document.querySelectorAll('input,textarea').forEach(function(champ){
+    let ph=(champ.placeholder||'').toLowerCase();
+    if(!ph.includes('message')&&!ph.includes('écrire')&&!ph.includes('ecrire'))return;
+    let zone=champ.parentElement;
+    for(let i=0;i<6&&zone;i++){
+      if(zone.offsetHeight>300)break;
+      zone=zone.parentElement;
+    }
+    if(!zone||zone.querySelector('.btnRetourChat'))return;
+    let btn=document.createElement('button');
+    btn.className='btnRetourChat';
+    btn.textContent='← Retour';
+    btn.style.cssText='position:sticky;top:0;z-index:50;background:#7C3AED;color:#fff;border:none;padding:10px 16px;border-radius:0 0 14px 0;font-weight:700;cursor:pointer';
+    btn.onclick=function(){
+      zone.style.display='none';
+      window.scrollTo({top:0,behavior:'smooth'});
+      setTimeout(function(){zone.style.display='';},500);
+    };
+    zone.insertBefore(btn,zone.firstChild);
+  });
+}
+boutonRetourChat();
+setInterval(boutonRetourChat,2000);
+</script>
 </body>
 </html>
