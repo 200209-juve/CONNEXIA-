@@ -2546,5 +2546,61 @@ setInterval(function(){
   });
 },1500);
 </script>
+<style>
+#barreMsg{position:fixed;top:0;left:0;right:0;background:#075e54;color:#fff;padding:12px 16px;display:none;justify-content:space-between;align-items:center;z-index:9999;font-weight:bold}
+#menuMsg{position:fixed;top:48px;right:8px;background:#fff;color:#111;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.3);display:none;z-index:10000;min-width:190px;overflow:hidden}
+#menuMsg div{padding:13px 16px;border-bottom:1px solid #eee}
+.msgChoisi{outline:3px solid #25d366 !important}
+</style>
+<div id="barreMsg"><span id="fermerBarre">✕ 1 sélectionné</span><span id="pointsMsg" style="font-size:22px;padding:0 8px">⋮</span></div>
+<div id="menuMsg">
+<div data-a="repondre">↩ Répondre</div>
+<div data-a="copier">⧉ Copier</div>
+<div data-a="transferer">➦ Transférer</div>
+<div data-a="partager">↗ Partager</div>
+<div data-a="modifier">✎ Modifier</div>
+<div data-a="supprimer">🗑 Supprimer</div>
+</div>
+<script>
+var msgSel=null,timerMsg=null;
+function bulleDe(el){
+  var d=el;
+  while(d&&d!==document.body){
+    if(d.tagName==='DIV'&&d.textContent.trim().length>0&&d.getBoundingClientRect().width<window.innerWidth*0.92&&d.getBoundingClientRect().height<220)return d;
+    d=d.parentElement;
+  }
+  return null;
+}
+document.addEventListener('touchstart',function(e){
+  var b=bulleDe(e.target);
+  if(!b)return;
+  timerMsg=setTimeout(function(){
+    document.querySelectorAll('.msgChoisi').forEach(function(x){x.classList.remove('msgChoisi');});
+    msgSel=b;b.classList.add('msgChoisi');
+    document.getElementById('barreMsg').style.display='flex';
+    if(navigator.vibrate)navigator.vibrate(40);
+  },500);
+},{passive:true});
+document.addEventListener('touchend',function(){clearTimeout(timerMsg);});
+document.getElementById('fermerBarre').onclick=function(){
+  document.getElementById('barreMsg').style.display='none';
+  document.getElementById('menuMsg').style.display='none';
+  if(msgSel)msgSel.classList.remove('msgChoisi');
+};
+document.getElementById('pointsMsg').onclick=function(){
+  var m=document.getElementById('menuMsg');
+  m.style.display=m.style.display==='block'?'none':'block';
+};
+document.getElementById('menuMsg').addEventListener('click',async function(e){
+  var a=e.target.dataset.a;if(!a||!msgSel)return;
+  var texte=msgSel.textContent.trim();
+  if(a==='copier'){await navigator.clipboard.writeText(texte);alert('Copié ✓');}
+  if(a==='partager'||a==='transferer'){if(navigator.share)navigator.share({text:texte});}
+  if(a==='repondre'){var i=document.querySelector('input[type=text],textarea');if(i){i.focus();i.value='↩ '+texte.slice(0,40)+' : ';}}
+  if(a==='modifier'){var n=prompt('Modifier le message :',texte);if(n)msgSel.textContent=n;}
+  if(a==='supprimer'){if(confirm('Supprimer ce message ?'))msgSel.remove();}
+  document.getElementById('fermerBarre').click();
+});
+</script>
 </body>
 </html>
