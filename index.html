@@ -3437,3 +3437,36 @@ let minWA3=setInterval(()=>{
  if(++essaisWA3>20)clearInterval(minWA3);
 },500);
 </script>
+<script>
+setInterval(()=>{
+ let txt=document.body.innerText||'';
+ if(!txt.includes('🗑')){let b=document.getElementById('barreWA2');if(b)b.remove();return;}
+ if(!document.getElementById('avatarWA')){
+  let noms=[...document.querySelectorAll('*')].filter(e=>{
+   let r=e.getBoundingClientRect();
+   return r.top>0&&r.top<90&&r.left>40&&e.children.length==0&&e.textContent.trim().length>1&&e.textContent.trim().length<30;});
+  if(noms[0]){
+   let av=document.createElement('span');
+   av.id='avatarWA';
+   av.textContent=noms[0].textContent.trim()[0].toUpperCase();
+   av.style.cssText='display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#25D366;color:white;font-weight:bold;margin-right:8px;vertical-align:middle;flex:none';
+   noms[0].parentElement.insertBefore(av,noms[0]);
+  }
+ }
+ if(document.getElementById('barreWA2'))return;
+ let barre=document.createElement('div');
+ barre.id='barreWA2';
+ barre.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;gap:8px;align-items:center;padding:10px;background:#ece5dd';
+ barre.innerHTML='<input id="msgWA2" placeholder="Message" style="flex:1;padding:13px 16px;border:none;border-radius:24px;font-size:16px;outline:none;background:white;min-width:0"><button id="envoiWA2" style="width:48px;height:48px;flex:none;border:none;border-radius:50%;background:#25D366;color:white;font-size:20px">➤</button>';
+ document.body.appendChild(barre);
+ document.getElementById('envoiWA2').onclick=()=>{
+  let m=document.getElementById('msgWA2').value.trim();if(!m)return;
+  let orig=[...document.querySelectorAll('input,textarea')].filter(i=>i.id!='msgWA2').pop();
+  if(orig){orig.focus();orig.value=m;
+   orig.dispatchEvent(new Event('input',{bubbles:true}));
+   orig.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));
+   orig.dispatchEvent(new KeyboardEvent('keyup',{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));}
+  document.getElementById('msgWA2').value='';
+ };
+},800);
+</script>
