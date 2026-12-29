@@ -2858,3 +2858,16 @@ setInterval(function(){
  });
 },200);
 </script>
+<script>
+setInterval(function(){
+ var box=document.getElementById("chatBox");
+ var inChat=box&&box.offsetParent!==null;
+ if(inChat)return;
+ document.querySelectorAll("div").forEach(function(el){
+  var t=el.textContent||"";
+  if(t.length<120&&t.indexOf("Modifier")>-1&&t.indexOf("Supprimer")>-1){
+   el.style.setProperty("display","none","important");
+  }
+ });
+},200);
+</script>
