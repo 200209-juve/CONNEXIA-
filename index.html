@@ -3470,3 +3470,28 @@ setInterval(()=>{
  };
 },800);
 </script>
+<script>
+setInterval(()=>{
+ let barre=document.getElementById('barreWA2');
+ if(!barre)return;
+ barre.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;gap:8px;align-items:center;padding:8px;background:#0b141a';
+ let input=document.getElementById('msgWA2');
+ input.style.cssText='flex:1;min-width:0;padding:14px 6px;border:none;outline:none;background:transparent;color:white;font-size:16px';
+ if(!document.getElementById('pillWA')){
+  let pill=document.createElement('div');pill.id='pillWA';
+  pill.style.cssText='flex:1;display:flex;align-items:center;background:#1f2c34;border-radius:28px;padding:0 8px;min-width:0';
+  barre.insertBefore(pill,barre.firstChild);
+  let em=document.createElement('button');em.textContent='😊';
+  em.style.cssText='border:none;background:transparent;font-size:22px;filter:grayscale(1);opacity:.7;flex:none';
+  em.onclick=()=>{input.focus();input.value+='😊';};
+  pill.appendChild(em);pill.appendChild(input);
+  ['btnClip','btnCam'].forEach(id=>{let b=document.getElementById(id);if(b)pill.appendChild(b);});
+ }
+ ['btnClip','btnCam'].forEach(id=>{let b=document.getElementById(id);
+  if(b)b.style.cssText='border:none;background:transparent;font-size:20px;filter:grayscale(1);opacity:.75;flex:none;padding:6px';});
+ let mic=document.getElementById('btnMic');if(mic)mic.remove();
+ let envoi=document.getElementById('envoiWA2');
+ envoi.style.cssText='width:52px;height:52px;flex:none;border:none;border-radius:50%;background:#25D366;color:#0b141a;font-size:22px';
+ envoi.textContent=input.value.trim()?'➤':'🎤';
+},500);
+</script>
