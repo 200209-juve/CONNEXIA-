@@ -3029,4 +3029,36 @@ window.toggleSub=function(){
 };
 setInterval(function(){if(window.session&&session.user)loadSub();},5000);
 </script>
+<style>
+#heroPro{background:radial-gradient(circle at 80% 0%,rgba(212,175,55,.18),transparent 38%),linear-gradient(160deg,#12081f,#1e0a38 60%,#2a1052)!important;padding:48px 26px 44px!important;text-align:left;border-radius:0 0 32px 32px;box-shadow:0 24px 50px rgba(18,8,31,.45)}
+#heroPro:before,#heroPro:after{display:none}
+#heroPro img{width:64px!important;height:64px!important;border-radius:18px;padding:7px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+#heroPro h1{margin:26px 0 16px!important;max-width:560px;font-size:clamp(34px,8.5vw,54px)!important;line-height:1.12!important;letter-spacing:-1.2px;font-weight:800;color:#fff}
+#heroPro h1 span{background:none;color:#d4af37}
+#heroPro p{margin:0!important;max-width:460px;font-size:16px!important;line-height:1.65!important;color:rgba(255,255,255,.72)!important}
+.premBadge{display:flex;align-items:center;gap:12px;margin-bottom:26px;color:#d4af37;font-size:12px;font-weight:700;letter-spacing:3px}
+.premBadge:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,.6),transparent)}
+.premBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.premBtns button{border-radius:14px;padding:16px 28px;font-size:15px;font-weight:700;letter-spacing:.3px;cursor:pointer}
+.premBtns .go{background:#d4af37;color:#1e0a38;border:0;box-shadow:0 14px 30px rgba(212,175,55,.25)}
+.premBtns .pub{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.premCats{margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.65);font-size:13px;letter-spacing:1.5px;font-weight:600}
+.premCats b{color:#d4af37;font-weight:400;margin:0 8px}
+</style>
+<script>
+(function(){
+ document.querySelectorAll('.heroBadge,.heroBtns,.heroChips,.premBadge,.premBtns,.premCats').forEach(function(e){e.remove()});
+ var h=[].find.call(document.querySelectorAll('h1'),function(e){return e.textContent.includes('meilleurs')});
+ if(!h)return;
+ var hero=h.parentElement;hero.id='heroPro';
+ h.innerHTML='Les meilleurs événements et opportunités du <span>Bénin</span>.';
+ var badge=document.createElement('div');badge.className='premBadge';badge.textContent='CONNEXIA';
+ hero.insertBefore(badge,hero.firstChild);
+ var box=document.createElement('div');
+ box.innerHTML='<div class="premBtns"><button class="go">Explorer</button><button class="pub">Publier une annonce</button></div><div class="premCats">ÉVÉNEMENTS<b>·</b>LIEUX<b>·</b>PRODUITS<b>·</b>PRESTATAIRES</div>';
+ hero.appendChild(box);
+ box.querySelector('.go').onclick=function(){var n=hero.nextElementSibling;if(n)n.scrollIntoView({behavior:'smooth'})};
+ box.querySelector('.pub').onclick=function(){var b=[].find.call(document.querySelectorAll('button'),function(e){return e.textContent.trim()==='Publier'});if(b)b.click()};
+})();
+</script>
 
