@@ -2970,4 +2970,39 @@ setInterval(function(){
  });
 },500);
 </script>
+<script>
+setInterval(function(){
+ var btn=null;
+ document.querySelectorAll("button,a").forEach(function(el){
+  if((el.textContent||"").indexOf("Vérifier mes commandes")>-1)btn=el;
+ });
+ if(!btn)return;
+ var trouves=[];
+ document.querySelectorAll("div,h1,h2,h3,p,a").forEach(function(el){
+  var t=(el.textContent||"").replace(/\s+/g," ").trim();
+  var ok=(t.length<150&&t.indexOf("a commandé")>-1&&t.indexOf("Quantité")>-1)
+   ||(t.length<40&&t.indexOf("Mes commandes reçues")>-1)
+   ||(t.length<60&&t.indexOf("Lien ticket")>-1);
+  if(ok)trouves.push(el);
+ });
+ trouves=trouves.filter(function(el){
+  return !trouves.some(function(a){return a!==el&&a.contains(el);});
+ });
+ var ref=btn;
+ trouves.forEach(function(el){
+  if(el.previousElementSibling!==ref)ref.parentNode.insertBefore(el,ref.nextSibling);
+  ref=el;
+ });
+ var fermer=document.getElementById("btnFermerCommandes");
+ if(!fermer){
+  fermer=document.createElement("button");
+  fermer.id="btnFermerCommandes";
+  fermer.textContent="✕ Fermer";
+  fermer.style.cssText="margin:10px;padding:10px 16px;border-radius:12px;border:none;background:#222;color:#fff;font-weight:bold";
+  fermer.onclick=function(){window.commandesOuvertes=false;};
+ }
+ if(fermer.previousElementSibling!==ref)ref.parentNode.insertBefore(fermer,ref.nextSibling);
+ fermer.style.display=window.commandesOuvertes?"block":"none";
+},500);
+</script>
 
