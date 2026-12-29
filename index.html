@@ -3515,3 +3515,31 @@ setInterval(()=>{
  cree('btnCam','📷',['📷','📸']);
 },500);
 </script>
+<script>
+setInterval(()=>{
+ let old=document.getElementById('barreWA2');
+ if(old)old.style.display='none';
+ if(document.getElementById('barreWA3'))return;
+ let barre=document.createElement('div');barre.id='barreWA3';
+ barre.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999999;display:flex;gap:8px;align-items:center;padding:8px;background:#0b141a';
+ barre.innerHTML=`<div style="flex:1;display:flex;align-items:center;background:#1f2c34;border-radius:28px;padding:0 10px;min-width:0">
+ <button id="em3" style="border:none;background:none;font-size:22px;filter:grayscale(1);opacity:.7">😊</button>
+ <input id="msg3" placeholder="Message" style="flex:1;min-width:40px;padding:15px 6px;border:none;outline:none;background:none;color:white;font-size:16px">
+ <button id="clip3" style="border:none;background:none;font-size:20px;filter:grayscale(1);opacity:.8">📎</button>
+ <button id="cam3" style="border:none;background:none;font-size:20px;filter:grayscale(1);opacity:.8">📷</button></div>
+ <button id="send3" style="width:52px;height:52px;flex:none;border:none;border-radius:50%;background:#25D366;font-size:22px">🎤</button>`;
+ document.body.appendChild(barre);
+ let msg=document.getElementById('msg3'),send=document.getElementById('send3');
+ msg.oninput=()=>send.textContent=msg.value.trim()?'➤':'🎤';
+ document.getElementById('em3').onclick=()=>{msg.focus();msg.value+='😊';msg.oninput();};
+ function orig(icones){return [...document.querySelectorAll('button,div,span,label')].find(e=>!barre.contains(e)&&icones.includes(e.textContent.trim()));}
+ document.getElementById('clip3').onclick=()=>{let o=orig(['📎','🖇️']);if(o)o.click();};
+ document.getElementById('cam3').onclick=()=>{let o=orig(['📷','📸']);if(o)o.click();};
+ send.onclick=()=>{
+  if(!msg.value.trim()){let o=orig(['🎤','🎙️']);if(o)o.click();return;}
+  let vrai=[...document.querySelectorAll('input,textarea')].find(e=>e.id!='msg3'&&e.id!='msgWA2');
+  if(vrai){vrai.focus();vrai.value=msg.value;vrai.dispatchEvent(new Event('input',{bubbles:true}));}
+  setTimeout(()=>{let o=orig(['➤','➢','▶️','Envoyer']);if(o)o.click();msg.value='';msg.oninput();},200);
+ };
+},600);
+</script>
