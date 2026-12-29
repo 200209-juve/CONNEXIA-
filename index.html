@@ -3147,4 +3147,67 @@ b.onclick=function(){location.href="https://whatsapp.com/channel/0029VbE7dN377qV
 </script>
 <script>let i=[...document.images].sort((a,b)=>b.width-a.width)[0];i.src='IMG-20261229-WA0069.jpg';i.style.filter='none';i.style.border='0';i.style.padding='0';i.style.background='none';i.parentElement.style.background='none';i.parentElement.style.border='0';i.parentElement.style.padding='0'</script>
 <script>let j=document.querySelector('#heroPro img');j.src='IMG-20261229-WA0069.jpg';j.style.filter='none';j.style.border='0';j.style.padding='0';j.style.background='none'</script>
+<script>
+function ranger(titre){
+ let h=[...document.querySelectorAll('h1,h2,h3,h4')].find(e=>e.textContent.includes(titre));
+ if(!h||h.dataset.r)return; h.dataset.r=1;
+ let box=document.createElement('div'); box.style.display='none';
+ let n=h.nextSibling,list=[];
+ while(n){let s=n.nextSibling; if(n.nodeType==1&&/H[1-4]/.test(n.tagName))break; list.push(n); n=s;}
+ h.after(box); list.forEach(e=>box.appendChild(e));
+ let f=document.createElement('button'); f.textContent='✖ Fermer';
+ f.style.cssText='width:100%;padding:14px;margin:15px 0;border:0;border-radius:16px;background:#6d28d9;color:#fff;font-weight:bold;font-size:16px';
+ f.onclick=()=>box.style.display='none'; box.appendChild(f);
+ h.style.cssText+=';cursor:pointer;background:#f1eaff;padding:16px;border-radius:16px';
+ if(!h.textContent.includes('▼'))h.textContent+='  ▼';
+ h.onclick=()=>box.style.display=box.style.display=='none'?'block':'none';
+}
+ranger('Mes notifications'); ranger('Mes publications');
+
+let env4=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Envoyer ma publication'));
+let cats4=[...document.querySelectorAll('button')].filter(b=>/Événement|Conférence|Lieu à louer|Produit|Prestataire/.test(b.textContent));
+if(env4&&cats4.length&&!env4.dataset.r){
+ env4.dataset.r=1;
+ let zone4=env4;
+ while(zone4&&!zone4.contains(cats4[0]))zone4=zone4.parentElement;
+ let labels4=[...zone4.querySelectorAll('label')];
+ let champs4=[...zone4.querySelectorAll('label,input,select,textarea')]; champs4.push(env4);
+ let extra4=document.createElement('div'); env4.before(extra4);
+ let f4=document.createElement('button'); f4.type='button'; f4.textContent='✖ Fermer';
+ f4.style.cssText='width:100%;padding:14px;margin:15px 0;border:0;border-radius:16px;background:#6d28d9;color:#fff;font-weight:bold;font-size:16px';
+ env4.after(f4);
+ const conf4={
+  'Événement':{nom:"Nom de l'événement",lieu:'Lieu',date:1,extra:['Type d\u2019événement','Heure','Nombre de places','Téléphone WhatsApp']},
+  'Conférence':{nom:'Thème de la conférence',lieu:'Lieu',date:1,extra:['Nom du conférencier','Heure','Nombre de places','Téléphone WhatsApp']},
+  'Lieu à louer':{nom:'Nom du lieu',lieu:'Adresse du lieu',date:0,extra:['Type de lieu (salle, terrain, studio...)','Capacité (nombre de personnes)','Prix par jour','Téléphone WhatsApp']},
+  'Produit':{nom:'Nom du produit',lieu:'Lieu de vente / livraison',date:0,extra:['Quantité disponible','Téléphone WhatsApp']},
+  'Prestataire':{nom:'Nom du prestataire',lieu:'Ville / zone',date:0,extra:['Métier / service (DJ, photographe, traiteur...)','Prix de départ','Téléphone WhatsApp']}
+ };
+ function ouvrir4(o){champs4.forEach(e=>e.style.display=o?'':'none');extra4.style.display=o?'block':'none';f4.style.display=o?'block':'none';}
+ ouvrir4(false);
+ cats4.forEach(b=>b.addEventListener('click',()=>{
+  let k=Object.keys(conf4).find(x=>b.textContent.includes(x)); if(!k)return;
+  let c=conf4[k];
+  labels4.forEach(l=>{
+   if(/Nom|Thème/.test(l.textContent))l.textContent=c.nom;
+   if(/Lieu|Adresse|Ville/.test(l.textContent))l.textContent=c.lieu;
+   if(/Date/.test(l.textContent)){l.style.display=c.date?'':'none';let i=l.nextElementSibling;if(i)i.style.display=c.date?'':'none';}
+  });
+  extra4.innerHTML=c.extra.map(x=>'<label style="display:block;margin:12px 0 5px;font-weight:bold">'+x+'</label><input data-extra="'+x+'" style="width:100%;padding:14px;border:1px solid #ddd;border-radius:14px;box-sizing:border-box">').join('');
+  ouvrir4(true);
+ }));
+ f4.onclick=()=>ouvrir4(false);
+ env4.addEventListener('click',()=>{
+  let nom=zone4.querySelector('input'); if(nom&&!nom.value.trim())return;
+  let desc=zone4.querySelector('textarea');
+  let plus=[...extra4.querySelectorAll('input')].filter(i=>i.value.trim()).map(i=>i.dataset.extra+' : '+i.value.trim()).join('\n');
+  if(desc&&plus&&!desc.value.includes(plus))desc.value=(desc.value?desc.value+'\n':'')+plus;
+  setTimeout(()=>{
+   ouvrir4(false);
+   let mp=[...document.querySelectorAll('h1,h2,h3')].find(e=>e.textContent.includes('Mes publications'));
+   if(mp){if(mp.nextElementSibling&&mp.nextElementSibling.style.display=='none')mp.click();mp.scrollIntoView({behavior:'smooth'});}
+  },1500);
+ });
+}
+</script>
 
