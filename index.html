@@ -3543,3 +3543,42 @@ setInterval(()=>{
  };
 },600);
 </script>
+<script>
+setInterval(()=>{
+ let msg=document.getElementById('msg3');
+ let barre=document.getElementById('barreWA3');
+ if(!msg||!barre)return;
+ msg.style.setProperty('color','white','important');
+ msg.style.setProperty('-webkit-text-fill-color','white','important');
+ let em=document.getElementById('em3');
+ em.style.filter='none';em.style.opacity='1';
+ if(!document.getElementById('pick3')){
+  let p=document.createElement('div');p.id='pick3';
+  p.style.cssText='position:fixed;left:0;right:0;bottom:76px;z-index:999999;background:#1f2c34;padding:12px;display:none;grid-template-columns:repeat(8,1fr);gap:8px;font-size:26px;text-align:center';
+  '😀😂🥰😍😎😭😡🥳❤️🔥👍👏🙏💪🎉⚽😴🤔😅😘🤣😇🙄😴'.match(/./gu).forEach(e=>{
+   let s=document.createElement('span');s.textContent=e;
+   s.onclick=()=>{msg.value+=e;msg.dispatchEvent(new Event('input'));msg.focus();};
+   p.appendChild(s);
+  });
+  document.body.appendChild(p);
+ }
+ em.onclick=()=>{let p=document.getElementById('pick3');p.style.display=p.style.display=='grid'?'none':'grid';};
+ let send=document.getElementById('send3');
+ send.onclick=()=>{
+  if(!msg.value.trim())return;
+  let cands=[...document.querySelectorAll('input,textarea')].filter(e=>e.id!='msg3'&&e.id!='msgWA2');
+  let vrai=cands.find(e=>(e.placeholder||'').toLowerCase().includes('message'))||cands[cands.length-1];
+  if(vrai){
+   vrai.focus();
+   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vrai),'value').set.call(vrai,msg.value);
+   vrai.dispatchEvent(new Event('input',{bubbles:true}));
+   vrai.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  }
+  setTimeout(()=>{
+   let o=[...document.querySelectorAll('button,div,span')].find(e=>!barre.contains(e)&&['➤','➢','▶️','Envoyer'].includes(e.textContent.trim()));
+   if(o)o.click();
+   msg.value='';send.textContent='🎤';
+  },250);
+ };
+},600);
+</script>
