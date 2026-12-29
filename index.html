@@ -3077,4 +3077,34 @@ setInterval(function(){if(window.session&&session.user)loadSub();},5000);
 .premCats{text-align:center;border-top-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75);font-size:11px;letter-spacing:1.2px}
 .premCats b{color:rgba(255,255,255,.5)}
 </style>
+<svg width="0" height="0" style="position:absolute">
+<filter id="cxBlanc">
+<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.4 -0.4 -0.4 0 1.2"/>
+</filter>
+</svg>
+<style>
+#heroPro img{filter:url(#cxBlanc)!important;mix-blend-mode:normal!important;background:transparent!important;box-shadow:none!important}
+#subZone{margin-top:22px;text-align:center}
+#subZone #subBtn{background:#25D366!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:15px 30px!important;font-size:15px!important;font-weight:800!important;width:auto!important;box-shadow:0 14px 30px rgba(37,211,102,.35)!important;cursor:pointer}
+#subZone #subCount{display:block;margin-top:12px;color:rgba(255,255,255,.85)!important;font-size:14px!important;font-weight:600}
+</style>
+<script>
+(function(){
+ var pub=document.querySelector('.premBtns .pub');
+ if(pub)pub.textContent='Publier un événement';
+ if(document.getElementById('subZone'))return;
+ var btn=document.getElementById('subBtn');
+ var count=document.getElementById('subCount');
+ var hero=document.getElementById('heroPro');
+ if(!btn||!hero)return;
+ var oldParent=btn.parentElement;
+ var zone=document.createElement('div');zone.id='subZone';
+ zone.appendChild(btn);
+ if(count)zone.appendChild(count);
+ var cats=hero.querySelector('.premCats');
+ if(cats)hero.insertBefore(zone,cats);else hero.appendChild(zone);
+ if(oldParent&&!oldParent.textContent.trim())oldParent.style.display='none';
+ if(window.loadSub)loadSub();
+})();
+</script>
 
