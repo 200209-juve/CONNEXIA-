@@ -3383,3 +3383,16 @@ document.querySelectorAll('a,button').forEach(b=>{
   b.style.background='#25D366';b.style.color='#fff';
  }});
 </script>
+<script>
+let essaisWA2=0;
+let minWA2=setInterval(()=>{
+ let cands=[...document.querySelectorAll('*')].filter(e=>
+  e.textContent.toLowerCase().includes('abonner')&&
+  e.textContent.trim().length<25&&
+  e.getBoundingClientRect().top<120&&
+  e.getBoundingClientRect().top>=0);
+ cands.sort((a,b)=>a.textContent.length-b.textContent.length);
+ if(cands[0]){cands[0].innerHTML='💬 Chaîne WhatsApp';clearInterval(minWA2);}
+ if(++essaisWA2>20)clearInterval(minWA2);
+},500);
+</script>
