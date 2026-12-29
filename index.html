@@ -2871,3 +2871,20 @@ setInterval(function(){
  });
 },200);
 </script>
+<script>
+function horsChat(e){return !e.target.closest||!e.target.closest("#chatBox");}
+document.addEventListener("contextmenu",function(e){
+ if(horsChat(e)){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+document.addEventListener("touchstart",function(e){
+ if(horsChat(e))e.stopPropagation();
+},true);
+setInterval(function(){
+ var box=document.getElementById("chatBox");
+ if(box&&box.offsetParent!==null)return;
+ document.querySelectorAll("div").forEach(function(el){
+  var t=(el.textContent||"").trim();
+  if(t.length<40&&t.indexOf("sélectionné")>-1)el.style.setProperty("display","none","important");
+ });
+},200);
+</script>
