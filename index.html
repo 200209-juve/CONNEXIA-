@@ -3107,4 +3107,32 @@ setInterval(function(){if(window.session&&session.user)loadSub();},5000);
  if(window.loadSub)loadSub();
 })();
 </script>
+<style>
+#heroPro img{filter:none!important;mix-blend-mode:normal!important;width:175px!important;height:175px!important;clip-path:inset(7.5%);border-radius:26px!important}
+#subZone{margin-top:20px;text-align:center;position:relative;z-index:2}
+#subZone button{background:#25D366;color:#fff;border:0;border-radius:14px;padding:15px 32px;font-size:15px;font-weight:800;width:auto;box-shadow:0 14px 30px rgba(37,211,102,.35);cursor:pointer}
+#subZone span{display:block;margin-top:12px;color:rgba(255,255,255,.9);font-size:14px;font-weight:600}
+</style>
+<script>
+(function(){
+ var hero=document.getElementById('heroPro');
+ if(!hero||document.getElementById('subZone'))return;
+ document.querySelectorAll('button').forEach(function(b){
+  if(!hero.contains(b)&&/abonner/i.test(b.textContent))b.style.display='none';
+ });
+ var zone=document.createElement('div');zone.id='subZone';
+ zone.innerHTML='<button>S\'abonner 🔔</button><span id="subCount2"></span>';
+ var cats=hero.querySelector('.premCats');
+ if(cats)hero.insertBefore(zone,cats);else hero.appendChild(zone);
+ zone.querySelector('button').onclick=function(){if(window.toggleSub)toggleSub();};
+ function maj(){
+  if(!window.api)return;
+  api('abonnements?select=id').then(function(r){
+   var n=(r||[]).length;
+   document.getElementById('subCount2').textContent=n+' abonné'+(n>1?'s':'')+' déjà sur CONNEXIA 🔔';
+  }).catch(function(){});
+ }
+ maj();setInterval(maj,5000);
+})();
+</script>
 
