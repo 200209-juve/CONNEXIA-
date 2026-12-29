@@ -3135,4 +3135,14 @@ setInterval(function(){if(window.session&&session.user)loadSub();},5000);
  maj();setInterval(maj,5000);
 })();
 </script>
+<svg width="0" height="0"><filter id="cx"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -1 -1 -1 0 2"/></filter></svg>
+<style>
+#heroPro img{filter:url(#cx)!important;clip-path:none!important;width:210px!important;height:auto!important}
+@keyframes g{50%{transform:scale(1.18)}}
+</style>
+<script>
+var b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()=='Publier');
+if(b){b.textContent="S'abonner 🔔";b.style.cssText="background:#fff;color:#128C4B;border:2px solid #25D366;border-radius:999px;padding:10px 16px;font-weight:800;animation:g .6s ease 4";
+b.onclick=function(){location.href="https://whatsapp.com/channel/0029VbE7dN377qVaHTcy6y3T"};}
+</script>
 
