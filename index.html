@@ -2888,3 +2888,45 @@ setInterval(function(){
  });
 },200);
 </script>
+<script>
+if(!window.__cmdToggle){
+ window.__cmdToggle=true;
+ window.commandesOuvertes=false;
+ document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button,a"):null;
+  if(b&&(b.textContent||"").indexOf("Vérifier mes commandes")>-1){
+   window.commandesOuvertes=!window.commandesOuvertes;
+  }
+ },true);
+}
+setInterval(function(){
+ document.querySelectorAll("div,h1,h2,h3,p,a").forEach(function(el){
+  var t=(el.textContent||"").replace(/\s+/g," ").trim();
+  var estCommande=t.length<150&&t.indexOf("a commandé")>-1&&t.indexOf("Quantité")>-1;
+  var estTitre=t.length<40&&t.indexOf("Mes commandes reçues")>-1;
+  var estLien=t.length<60&&t.indexOf("Lien ticket")>-1;
+  if(estCommande||estTitre||estLien){
+   el.style.setProperty("display",window.commandesOuvertes?"":"none","important");
+  }
+ });
+},300);
+</script>
+<script>
+setInterval(function(){
+ var btn=null,cible=null;
+ document.querySelectorAll("button,a").forEach(function(el){
+  if((el.textContent||"").indexOf("Vérifier mes commandes")>-1)btn=el;
+ });
+ document.querySelectorAll("h1,h2,h3,div,p").forEach(function(el){
+  var t=(el.textContent||"").replace(/\s+/g," ").trim();
+  if(!cible&&t.length<60&&t.indexOf("Communauté CONNEXIA")>-1)cible=el;
+ });
+ if(btn&&cible&&btn.nextElementSibling!==cible){
+  btn.style.setProperty("position","static","important");
+  btn.style.setProperty("display","block","important");
+  btn.style.setProperty("margin","10px","important");
+  cible.parentNode.insertBefore(btn,cible);
+ }
+},500);
+</script>
+
