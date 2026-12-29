@@ -3233,4 +3233,33 @@ function ranger2(titre,autre){
 ranger2('Mes notifications','Mes publications');
 ranger2('Mes publications','Mes notifications');
 </script>
+<script>
+function ranger3(titre,autre){
+ let h=[...document.querySelectorAll('h1,h2,h3,h4,div,p,span,strong')]
+  .filter(e=>e.textContent.includes(titre)&&e.textContent.trim().length<45)
+  .sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+ if(!h||h.dataset.r3)return;
+ while(h.parentElement&&h.parentElement.children.length==1)h=h.parentElement;
+ let box=document.createElement('div'); box.style.display='none';
+ let n=h.nextSibling,list=[];
+ while(n){let s=n.nextSibling;
+  if(n.nodeType==1&&(n.textContent.includes(autre)||n.textContent.includes('Publier un événement'))&&n.textContent.trim().length<80)break;
+  list.push(n); n=s;}
+ if(!list.length)return;
+ h.dataset.r3=1;
+ h.after(box); list.forEach(e=>box.appendChild(e));
+ let f=document.createElement('button'); f.textContent='✖ Fermer';
+ f.style.cssText='width:100%;padding:14px;margin:15px 0;border:0;border-radius:16px;background:#6d28d9;color:#fff;font-weight:bold;font-size:16px';
+ f.onclick=()=>box.style.display='none'; box.appendChild(f);
+ h.style.cssText+=';cursor:pointer;background:#f1eaff;padding:16px;border-radius:16px';
+ if(!h.textContent.includes('▼'))h.textContent+='  ▼';
+ h.onclick=()=>box.style.display=box.style.display=='none'?'block':'none';
+}
+let essais=0;
+let minuteur=setInterval(()=>{
+ ranger3('Mes notifications','Mes publications');
+ ranger3('Mes publications','Mes notifications');
+ if(++essais>30)clearInterval(minuteur);
+},500);
+</script>
 
