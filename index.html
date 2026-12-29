@@ -3582,3 +3582,31 @@ setInterval(()=>{
  };
 },600);
 </script>
+<script>
+setInterval(()=>{
+ let barre=document.getElementById('barreWA3');
+ let pick=document.getElementById('pick3');
+ if(!barre)return;
+ let vrai=[...document.querySelectorAll('input,textarea')].find(e=>e.id!='msg3'&&e.id!='msgWA2'&&/message|écrire|ecrire/i.test(e.placeholder||''));
+ let dansDiscussion=!!vrai||document.body.innerText.includes('en ligne');
+ barre.style.display=dansDiscussion?'flex':'none';
+ if(pick&&!dansDiscussion)pick.style.display='none';
+ let msg=document.getElementById('msg3'),send=document.getElementById('send3');
+ send.onclick=()=>{
+  if(!msg.value.trim()||!vrai)return;
+  vrai.focus();
+  let setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value')?.set||Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value')?.set;
+  if(setter)setter.call(vrai,msg.value);else vrai.value=msg.value;
+  vrai.dispatchEvent(new Event('input',{bubbles:true}));
+  vrai.dispatchEvent(new Event('change',{bubbles:true}));
+  setTimeout(()=>{
+   let form=vrai.closest('form');
+   let btn=form?form.querySelector('button[type=submit],button'):null;
+   if(btn)btn.click();
+   else if(form)form.requestSubmit();
+   vrai.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,bubbles:true}));
+   msg.value='';send.textContent='🎤';
+  },300);
+ };
+},500);
+</script>
