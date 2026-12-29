@@ -3005,4 +3005,28 @@ setInterval(function(){
  fermer.style.display=window.commandesOuvertes?"block":"none";
 },500);
 </script>
+<script>
+window.loadSub=function(){
+ api('abonnements?select=id').then(function(r){
+  var n=(r||[]).length;
+  var el=document.getElementById('subCount');
+  if(el)el.textContent=n+" abonné"+(n>1?"s":"")+" déjà sur CONNEXIA 🔔";
+ }).catch(function(){});
+ if(window.session&&session.user){
+  api('abonnements?select=id&user_id=eq.'+session.user.id).then(function(r){
+   window.subbed=!!(r&&r.length);
+   var b=document.getElementById('subBtn');
+   if(b)b.textContent=window.subbed?"✅ Abonné":"S'abonner 🔔";
+  }).catch(function(){});
+ }
+};
+window.toggleSub=function(){
+ var lien="https://whatsapp.com/channel/0029VbE7dN377qVaHTcy6y3T";
+ if(window.subbed){window.location.href=lien;return;}
+ api('abonnements',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({user_id:session.user.id})})
+ .then(function(){window.subbed=true;loadSub();setTimeout(function(){window.location.href=lien;},600);})
+ .catch(function(){window.location.href=lien;});
+};
+setInterval(function(){if(window.session&&session.user)loadSub();},5000);
+</script>
 
