@@ -3367,3 +3367,12 @@ if(localStorage.getItem('connexia_abo_moi')=='1')document.getElementById('btnAbo
 document.getElementById('btnPartPro').onclick=()=>{if(navigator.share)navigator.share({title:'CONNEXIA',url:location.href});else{navigator.clipboard.writeText(location.href);alert('Lien copié !');}};
 })();
 </script>
+<script>
+(()=>{let c=document.getElementById('profilPro');if(!c)return;
+let src=c.querySelector('img').src;
+document.querySelectorAll('img').forEach(i=>{
+ if(i.src==src&&!c.contains(i)){
+  i.style.display='none';
+  if(i.parentElement&&i.parentElement.children.length==1)i.parentElement.style.display='none';
+ }});})();
+</script>
