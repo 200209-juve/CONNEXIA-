@@ -3396,4 +3396,19 @@ let minWA2=setInterval(()=>{
  if(++essaisWA2>20)clearInterval(minWA2);
 },500);
 </script>
-<script>alert('champs:'+document.querySelectorAll('input').length+' | '+[...document.querySelectorAll('input')].map(i=>i.placeholder||i.type).join(', '));</script>
+<script>
+let essaisCh=0;
+let minCh=setInterval(()=>{
+ document.querySelectorAll('input').forEach(i=>{
+  let p=i.placeholder||'';
+  if(p.includes('kevin229')||p.includes('6 caractères')){
+   i.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;width:100%;padding:14px;margin:10px 0;border:1px solid #ddd;border-radius:14px;font-size:16px;box-sizing:border-box';
+   let parent=i.parentElement;
+   for(let k=0;k<5&&parent;k++){
+    if(getComputedStyle(parent).display=='none')parent.style.display='block';
+    parent=parent.parentElement;
+   }
+  }});
+ if(++essaisCh>20)clearInterval(minCh);
+},500);
+</script>
