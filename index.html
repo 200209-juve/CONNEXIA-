@@ -3322,4 +3322,15 @@ else{navigator.clipboard.writeText(location.href);alert('Lien copié !');}};
 let essaisPro=0;
 let minuteurPro=setInterval(()=>{profilPro();if(++essaisPro>30||document.getElementById('profilPro'))clearInterval(minuteurPro);},500);
 </script>
+<script>
+let repere=document.createElement('span');
+repere.textContent='fondateur';
+repere.style.display='none';
+let titreHistoire=[...document.querySelectorAll('h1,h2,h3,div,p')]
+ .filter(e=>e.textContent.includes("Pourquoi j'ai créé"))
+ .sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+if(titreHistoire)titreHistoire.before(repere);
+let essais2=0;
+let minuteur2=setInterval(()=>{profilPro();if(++essais2>30||document.getElementById('profilPro'))clearInterval(minuteur2);},500);
+</script>
 
