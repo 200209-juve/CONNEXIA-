@@ -2782,3 +2782,37 @@ setInterval(function(){
 -->
 </body>
 </html>
+<script>
+window.delMsg2=function(id){
+ if(!confirm("Supprimer ce message ?"))return;
+ api("/rest/v1/messages?id=eq."+id,{method:"DELETE",headers:{"Prefer":"return=minimal"}})
+ .then(loadMsgs).catch(function(e){alert(e.message);});
+};
+window.loadMsgs=function(){
+ if(!chatWith)return;
+ var me=session.user.id;
+ api("/rest/v1/messages?select=*&or=(and(sender.eq."+me+",receiver.eq."+chatWith.id+"),and(sender.eq."+chatWith.id+",receiver.eq."+me+"))&order=created_at.asc&limit=100")
+ .then(function(data){
+  var html="",lastDay="";
+  (data||[]).forEach(function(m){
+   var d=new Date(m.created_at);
+   var day=d.toDateString();
+   if(day!==lastDay){
+    lastDay=day;
+    var today=new Date(),yest=new Date();yest.setDate(today.getDate()-1);
+    var label=day===today.toDateString()?"Aujourd'hui":day===yest.toDateString()?"Hier":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    html+='<div style="text-align:center;margin:10px 0"><span style="background:#222;color:#fff;padding:4px 12px;border-radius:12px;font-size:12px">'+label+'</span></div>';
+   }
+   var time=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+   var c=m.content||"",body="";
+   if(c.indexOf("data:image")===0)body='<img src="'+c+'" style="max-width:220px;border-radius:12px;display:block">';
+   else if(c.indexOf("data:audio")===0)body='<audio controls src="'+c+'" style="max-width:220px"></audio>';
+   else body=esc(c);
+   var trash=m.sender===me?' <span onclick="delMsg2(\''+m.id+'\')" style="cursor:pointer">🗑️</span>':"";
+   html+='<div class="bubble '+(m.sender===me?"me":"them")+'">'+body+'<div style="text-align:right;font-size:11px;opacity:.7;margin-top:3px">'+time+trash+'</div></div>';
+  });
+  $("chatBox").innerHTML=html||'<p class="small">Aucun message. Dis bonjour 👋</p>';
+  $("chatBox").scrollTop=$("chatBox").scrollHeight;
+ }).catch(function(e){alert(e.message);});
+};
+</script>
