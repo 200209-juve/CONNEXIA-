@@ -3422,3 +3422,18 @@ setInterval(()=>{
   }});
 },800);
 </script>
+<script>
+let essaisWA3=0;
+let minWA3=setInterval(()=>{
+ let cands=[...document.querySelectorAll('*')].filter(e=>
+  e.textContent.includes('Chaîne WhatsApp')&&
+  e.textContent.trim().length<25&&
+  e.getBoundingClientRect().top<120);
+ cands.sort((a,b)=>a.textContent.length-b.textContent.length);
+ if(cands[0]){
+  cands[0].style.cssText='font-size:12px!important;padding:6px 10px!important;border-radius:20px!important;white-space:nowrap;line-height:1.2';
+  clearInterval(minWA3);
+ }
+ if(++essaisWA3>20)clearInterval(minWA3);
+},500);
+</script>
