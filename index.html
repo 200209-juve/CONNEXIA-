@@ -3376,3 +3376,10 @@ document.querySelectorAll('img').forEach(i=>{
   if(i.parentElement&&i.parentElement.children.length==1)i.parentElement.style.display='none';
  }});})();
 </script>
+<script>
+document.querySelectorAll('a,button').forEach(b=>{
+ if(b.textContent.trim()=='S\u2019abonner'&&!document.getElementById('profilPro').contains(b)){
+  b.innerHTML='💬 Rejoindre la chaîne WhatsApp';
+  b.style.background='#25D366';b.style.color='#fff';
+ }});
+</script>
