@@ -3717,7 +3717,8 @@ setInterval(()=>{
  faux.style.display='none';fauxPick.style.display='none';
  let ouvert=getComputedStyle(chatArea).display!='none';
  barre.style.display=ouvert?'flex':'none';
- if(!ouvert)pick.style.display='none';
+ let ecran=document.getElementById('ecranDiscussion');
+let ouvert=getComputedStyle(chatArea).display!='none'||(ecran&&getComputedStyle(ecran).display!='none')||document.querySelector('.chatPro');
  chatInput.style.display='none';
 },500);
 </script>
