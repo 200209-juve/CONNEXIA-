@@ -3629,3 +3629,20 @@ setInterval(()=>{
  };
 },500);
 </script>
+<script>
+setInterval(()=>{
+ let old=document.getElementById('barreWA2');
+ if(old)old.remove();
+ let ci=document.getElementById('chatInput');
+ if(ci&&ci.parentElement)ci.parentElement.style.setProperty('display','none','important');
+ let barre=document.getElementById('barreWA3');
+ let area=document.getElementById('chatArea');
+ if(!barre||!area)return;
+ let ouvert=area.style.display!='none'&&area.offsetParent!==null;
+ barre.style.setProperty('display',ouvert?'flex':'none','important');
+ let msg=document.getElementById('msg3');
+ msg.style.cssText='flex:1;min-width:40px;margin:0;padding:15px 6px;border:none;outline:none;background:transparent;color:white;-webkit-text-fill-color:white;font-size:16px;text-align:left';
+ let em=document.getElementById('em3');
+ em.style.cssText='border:none;background:none;font-size:22px;flex:none;padding:4px;filter:none;opacity:1';
+},400);
+</script>
