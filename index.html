@@ -3610,3 +3610,22 @@ setInterval(()=>{
  };
 },500);
 </script>
+<script>
+setInterval(()=>{
+ let barre=document.getElementById('barreWA3');
+ let area=document.getElementById('chatArea');
+ if(!barre||!area)return;
+ let ouvert=area.style.display!='none'&&area.offsetParent!==null;
+ barre.style.display=ouvert?'flex':'none';
+ let pick=document.getElementById('pick3');
+ if(pick&&!ouvert)pick.style.display='none';
+ let msg=document.getElementById('msg3'),send=document.getElementById('send3');
+ send.onclick=()=>{
+  if(!msg.value.trim())return;
+  document.getElementById('chatInput').value=msg.value;
+  sendMsg();
+  msg.value='';send.textContent='🎤';
+  if(pick)pick.style.display='none';
+ };
+},500);
+</script>
