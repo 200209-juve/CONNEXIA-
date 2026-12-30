@@ -3679,3 +3679,45 @@ setInterval(()=>{
  if(fs)fs.style.cssText='flex:1;min-width:120px;display:block;padding:12px;border-radius:12px;color:black;background:white';
 },500);
 </script>
+<script>
+['barreWA3','pick3','barreWA2'].forEach(id=>{
+ let e=document.getElementById(id);if(e)e.remove();
+});
+let faux=document.createElement('div');faux.id='barreWA3';
+faux.style.display='none';
+faux.innerHTML='<div id="pillWA"><button id="em3">😊</button><input id="msg3"><button id="clip3">📎</button><button id="cam3">📷</button></div><button id="send3">🎤</button>';
+document.body.appendChild(faux);
+let fauxPick=document.createElement('div');fauxPick.id='pick3';fauxPick.style.display='none';
+document.body.appendChild(fauxPick);
+let barre=document.createElement('div');
+barre.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999999;display:none;gap:8px;align-items:center;padding:8px;background:#0b141a';
+barre.innerHTML=`<div style="flex:1;display:flex;align-items:center;background:#1f2c34;border-radius:28px;padding:0 10px;min-width:0">
+<button id="emF" style="width:auto;border:none;background:none;font-size:22px;flex:none;margin:0">😊</button>
+<input id="msgF" placeholder="Message" style="flex:1;width:auto;min-width:40px;margin:0;padding:15px 6px;border:none;outline:none;background:transparent;color:white;-webkit-text-fill-color:white;font-size:16px;text-align:left">
+<button style="width:auto;border:none;background:none;font-size:20px;flex:none;margin:0;filter:grayscale(1);opacity:.8">📎</button>
+<button style="width:auto;border:none;background:none;font-size:20px;flex:none;margin:0;filter:grayscale(1);opacity:.8">📷</button></div>
+<button id="sendF" style="width:52px;height:52px;flex:none;border:none;border-radius:50%;background:#25D366;font-size:22px;margin:0">🎤</button>`;
+document.body.appendChild(barre);
+let pick=document.createElement('div');
+pick.style.cssText='position:fixed;left:0;right:0;bottom:76px;z-index:999999;background:#1f2c34;padding:12px;display:none;grid-template-columns:repeat(8,1fr);gap:8px;font-size:26px;text-align:center';
+'😀😂🥰😍😎😭😡🥳❤️🔥👍👏🙏💪🎉⚽🤔😅😘🤣😇🙄😴🥺'.match(/./gu).forEach(e=>{
+ let s=document.createElement('span');s.textContent=e;
+ s.onclick=()=>{msgF.value+=e;msgF.dispatchEvent(new Event('input'));};
+ pick.appendChild(s);
+});
+document.body.appendChild(pick);
+emF.onclick=()=>pick.style.display=pick.style.display=='grid'?'none':'grid';
+msgF.oninput=()=>sendF.textContent=msgF.value.trim()?'➤':'🎤';
+sendF.onclick=()=>{
+ if(!msgF.value.trim())return;
+ chatInput.value=msgF.value;sendMsg();
+ msgF.value='';sendF.textContent='🎤';pick.style.display='none';
+};
+setInterval(()=>{
+ faux.style.display='none';fauxPick.style.display='none';
+ let ouvert=getComputedStyle(chatArea).display!='none';
+ barre.style.display=ouvert?'flex':'none';
+ if(!ouvert)pick.style.display='none';
+ chatInput.style.display='none';
+},500);
+</script>
