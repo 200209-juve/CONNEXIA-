@@ -3666,3 +3666,16 @@ setInterval(()=>{
  barre.style.display=ouvert?'flex':'none';
 },400);
 </script>
+<script>
+setInterval(()=>{
+ let fs=document.getElementById('friendSearch');
+ let btn=[...document.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes('searchFriend'));
+ if(fs&&btn&&fs.parentElement!=btn.parentElement)btn.parentElement.insertBefore(fs,btn);
+ document.querySelectorAll('input').forEach(e=>{
+  if(['chatInput','msg3','msgWA2'].includes(e.id))return;
+  if(e.style.display=='none')e.style.display='block';
+  e.style.visibility='visible';e.style.opacity='1';
+ });
+ if(fs)fs.style.cssText='flex:1;min-width:120px;display:block;padding:12px;border-radius:12px;color:black;background:white';
+},500);
+</script>
