@@ -1,0 +1,17 @@
+{
+  "name": "CONNEXIA",
+  "short_name": "CONNEXIA",
+  "description": "Événements, lieux et marketplace au Bénin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "https://nlrrzcgxkaueluxkpise.supabase.co/storage/v1/object/public/photos/IMG-20261227-WA1763.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
