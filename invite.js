@@ -29,7 +29,7 @@
   }
   var btn = document.createElement("button");
   btn.textContent = "👥 Inviter des amis";
-  btn.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:99998;padding:12px 16px;border:none;border-radius:30px;background:#6c2bd9;color:#fff;font-size:15px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+  btn.style.cssText = "position:fixed;left:14px;bottom:72px;z-index:99998;padding:12px 16px;border:none;border-radius:30px;background:#6c2bd9;color:#fff;font-size:15px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.3)";
   document.body.style.paddingBottom = "96px";
   btn.onclick = ouvrir;
   document.body.appendChild(btn);
