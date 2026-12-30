@@ -3646,3 +3646,23 @@ setInterval(()=>{
  em.style.cssText='border:none;background:none;font-size:22px;flex:none;padding:4px;filter:none;opacity:1';
 },400);
 </script>
+<script>
+setInterval(()=>{
+ let barre=document.getElementById('barreWA3');
+ let ci=document.getElementById('chatInput');
+ if(ci)ci.style.setProperty('display','none','important');
+ if(!barre)return;
+ barre.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999999;display:flex;gap:8px;align-items:center;padding:8px;background:#0b141a';
+ let pill=barre.querySelector('div');
+ if(pill)pill.style.cssText='flex:1;display:flex;align-items:center;background:#1f2c34;border-radius:28px;padding:0 10px;min-width:0';
+ ['em3','msg3','clip3','cam3'].forEach(id=>{
+  let e=document.getElementById(id);
+  if(e&&pill&&e.parentElement!=pill)pill.appendChild(e);
+ });
+ let send=document.getElementById('send3');
+ if(send&&send.parentElement!=barre)barre.appendChild(send);
+ let area=document.getElementById('chatArea');
+ let ouvert=area&&area.style.display!='none';
+ barre.style.display=ouvert?'flex':'none';
+},400);
+</script>
