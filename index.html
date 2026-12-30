@@ -736,8 +736,8 @@ function petitsBoutons(){
   document.querySelectorAll('button,a,div').forEach(function(b){
     let t=(b.textContent||'').trim();
     let bas=null;
-    if(t.includes('Scanner ticket')) bas='76px';
-    if(t.includes('Inviter des amis')) bas='16px';
+    if(t.includes('Scanner ticket')) bas='132px';
+    if(t.includes('Inviter des amis')) bas='72px';
     if(bas && t.length<40){
       let el=b;
       for(let i=0;i<3;i++){
