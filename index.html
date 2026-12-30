@@ -3718,7 +3718,7 @@ setInterval(()=>{
  let ouvert=getComputedStyle(chatArea).display!='none';
  barre.style.display='none';
  let ecran=document.getElementById('ecranDiscussion');
-let ouvert=getComputedStyle(chatArea).display!='none'||(ecran&&getComputedStyle(ecran).display!='none')||document.querySelector('.chatPro');
+ chatInput.style.cssText='display:block !important;visibility:visible !important;opacity:1 !important;flex:1;min-width:60px;width:auto;margin:0;padding:13px 6px;border:none;outline:none;background:transparent;color:#111;-webkit-text-fill-color:#111;font-size:16px;pointer-events:auto';
 chatInput.style.display='block';
 },500);
 </script>
