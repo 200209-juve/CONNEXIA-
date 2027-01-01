@@ -490,6 +490,7 @@ async function api(req, res, url) {
 
   if (p === '/api/notifications') {
     if (need()) return;
+    me.lastSeenAt = Date.now(); save();
     const mine = (state.notifications || []).filter(n => n.userId === me.id).sort((a, b) => b.createdAt - a.createdAt).slice(0, 50);
     return json(res, 200, { notifications: mine, unread: mine.filter(n => !n.read).length });
   }
