@@ -361,7 +361,7 @@ async function showAccount() {
     <button class="menu-entry" onclick="showConversations()"><span class="menu-icon">${ICON.message}</span>Mes messages</button>
     <button class="menu-entry" onclick="showMyTickets()"><span class="menu-icon">${ICON.ticket}</span>Mes tickets</button>
     ${scanner.enabled ? `<button class="menu-entry" onclick="showScanner()"><span class="menu-icon">${ICON.camera}</span>Scanner les tickets de ma publication</button>` : ''}
-    ${ME.isAdmin ? `<button class="menu-entry" onclick="showAdmin()"><span class="menu-icon">${ICON.shield}</span>Admin (Loïc)</button>` : ''}
+    ${ME.isAdmin ? `<button class="menu-entry" onclick="enterAdmin()"><span class="menu-icon">${ICON.shield}</span>Admin (Loïc)</button>` : ''}
     <button class="menu-entry" onclick="doLogout()"><span class="menu-icon">${ICON.logout}</span>Se déconnecter</button>`;
 }
 function showProfileEdit() {
@@ -556,6 +556,7 @@ async function resetUserPassword(userId, name) {
   try { await post('/api/admin/users/reset-password', { userId, password: pw }); toast('Mot de passe changé pour ' + name + '. Envoie-le-lui sur WhatsApp.'); }
   catch (e) { toast(e.message); }
 }
+function enterAdmin() { adminUnlockedNow = false; showAdmin(); }
 async function showAdmin() {
   const lock = await api('/api/admin/lock-status');
   if (!adminUnlockedNow || !lock.unlocked) return showAdminLock(lock.pinSet);
