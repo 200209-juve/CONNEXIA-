@@ -309,7 +309,7 @@ async function showGroup(listingId) {
   const g = await api('/api/groups/' + listingId);
   app.innerHTML = `<button class="btn ghost small-btn" onclick="showListing('${listingId}')">← Événement</button>
     <h1>Groupe : ${esc(g.title)}</h1><p class="muted">${g.members} membre(s) · discutez avant, pendant et après l'événement.</p>
-    <div class="chat">${g.messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}"><strong class="small">${esc(m.author.firstName)}</strong><br>${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}</div>`).join('') || '<p class="muted center">Sois le premier à écrire dans le groupe.</p>'}</div>
+    <div class="chat">${g.messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}"><strong class="small">${esc(m.author.firstName)}</strong><br>${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}</div>`).join('') || '<p class="muted center">Sois le premier à écrire dans le groupe.</p>'}</div>
     <div class="chat-composer"><label class="chat-icon" title="Photo">${ICON.camera}<input type="file" accept="image/*" hidden onchange="sendGroupPhoto(this,'${listingId}')"></label>
     <input type="text" id="group-text" placeholder="Écris au groupe…" onkeydown="if(event.key==='Enter')sendGroupText('${listingId}')">
     <button class="chat-send" onclick="sendGroupText('${listingId}')" title="Envoyer">${ICON.send}</button></div>`;
@@ -428,9 +428,14 @@ function msgTime(ts) { return new Date(ts).toLocaleTimeString('fr-FR', { hour: '
 function dayLabel(ts) { const d = new Date(ts), now = new Date(); const same = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
   if (same(d, now)) return "Aujourd'hui"; const y = new Date(now); y.setDate(now.getDate()-1); if (same(d, y)) return 'Hier';
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function voiceHtml(m) { const bars = Array.from({length: 28}, (_, i) => { const h = 6 + Math.abs(Math.sin((m.id.charCodeAt(i % m.id.length) + i * 7))) * 20; return `<span style="height:${h.toFixed(0)}px"></span>`; }).join('');
+  return `<div class="voice"><button class="voice-play" onclick="playVoice(this)" aria-label="Écouter le vocal">▶</button><div class="voice-wave">${bars}</div><span class="voice-time">0:00</span><audio preload="metadata" src="${m.audio}" onloadedmetadata="this.parentElement.querySelector('.voice-time').textContent=fmtDur(this.duration)" ontimeupdate="voiceProgress(this)" onended="this.parentElement.querySelector('.voice-play').textContent='▶'"></audio></div>`; }
+function fmtDur(d) { if (!isFinite(d)) return '0:00'; const s = Math.round(d); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function playVoice(btn) { const a = btn.parentElement.querySelector('audio'); if (a.paused) { document.querySelectorAll('audio').forEach(x => { if (x !== a) x.pause(); }); a.play(); btn.textContent = '❚❚'; } else { a.pause(); btn.textContent = '▶'; } }
+function voiceProgress(a) { const w = a.parentElement.querySelector('.voice-wave'); const t = a.parentElement.querySelector('.voice-time'); if (t) t.textContent = fmtDur(a.currentTime); if (w && a.duration) { const n = Math.floor(a.currentTime / a.duration * w.children.length); [...w.children].forEach((b, i) => b.classList.toggle('played', i <= n)); } }
 function ticks(m) { if (m.fromId !== ME.id) return ''; if (m.status === 'read') return '<span class="ticks read">✓✓</span>'; if (m.status === 'delivered') return '<span class="ticks">✓✓</span>'; return '<span class="ticks">✓</span>'; }
 function chatHtml(messages) { let lastDay = ''; return messages.map(m => { const day = dayLabel(m.createdAt); const sep = day !== lastDay ? `<div class="day-sep">${day}</div>` : ''; lastDay = day;
-  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}<span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
+  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}<span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
 async function openChat(userId) {
   if (needLogin()) return;
   chatWith = userId;
