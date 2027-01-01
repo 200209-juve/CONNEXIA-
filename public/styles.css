@@ -130,3 +130,6 @@ video.scanner{width:100%;border-radius:14px;background:#000}
 .call-end{background:#dc2626;color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;cursor:pointer}
 
 /* appels vocaux v2 */
+
+body.basic .card img,body.basic .bubble img,body.basic .post-photo,body.basic .avatar img,body.basic video{display:none!important}
+#basic-bar{position:fixed;left:0;right:0;bottom:64px;z-index:35;background:#fef3c7;color:#92400e;text-align:center;font-size:12px;font-weight:600;padding:5px 10px}
