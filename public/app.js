@@ -30,7 +30,7 @@ function readPhoto(file) {
     img.src = URL.createObjectURL(file);
   });
 }
-const avatar = (u, cls) => u && u.photo ? `<img class="avatar ${cls || ''}" src="${u.photo}" alt="">` : `<div class="avatar ${cls || ''}" style="display:flex;align-items:center;justify-content:center;font-size:24px">👤</div>`;
+const avatar = (u, cls) => u && u.photo ? `<img class="avatar ${cls || ''}" src="${u.photo}" alt="">` : `<div class="avatar ${cls || ''}" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:#6d28d9">${esc(((u&&u.firstName)||'?')[0])}</div>`;
 const cityOptions = sel => CITIES.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
 
 function renderTop() {
