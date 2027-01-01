@@ -13,10 +13,15 @@ function loadBar(on) { let b = document.getElementById('loadbar'); if (!b) { b =
 async function api(path, opts) {
   loadBar(true);
   try {
-    const r = await fetch(path, { headers: { 'Content-Type': 'application/json', 'x-admin-unlock': localStorage.getItem('connexia_admin_token') || '' }, ...opts });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || 'Erreur, réessaie.');
-    return data;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(path, { headers: { 'Content-Type': 'application/json', 'x-admin-unlock': localStorage.getItem('connexia_admin_token') || '' }, ...opts });
+        const data = await r.json().catch(() => ({}));
+        if (r.status >= 500 && attempt === 0) { await new Promise(res => setTimeout(res, 1500)); continue; }
+        if (!r.ok) throw new Error(data.error || 'Erreur, réessaie.');
+        return data;
+      } catch (e) { if (attempt === 0 && e instanceof TypeError) { await new Promise(res => setTimeout(res, 1500)); continue; } throw e; }
+    }
   } finally { loadBar(false); }
 }
 const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) });
