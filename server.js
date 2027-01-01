@@ -245,11 +245,27 @@ async function api(req, res, url) {
     state.listings.push(listing); if (listing.status === 'pending') state.users.filter(u => u.isAdmin).forEach(u => notify(u.id, 'Nouvelle annonce à valider : ' + listing.title, 'listing')); save();
     return json(res, 201, { listing, message: listing.status === 'approved' ? 'Annonce publiée.' : 'Annonce envoyée. Elle apparaîtra après validation.' });
   }
+  const listingAct = p.match(/^\/api\/listings\/([a-z0-9-]+)\/(like|comments)$/);
+  if (listingAct && req.method === 'POST') {
+    if (need()) return;
+    const l = state.listings.find(x => x.id === listingAct[1] && x.status === 'approved');
+    if (!l) return json(res, 404, { error: 'Annonce introuvable.' });
+    l.likes = l.likes || []; l.comments = l.comments || [];
+    if (listingAct[2] === 'like') {
+      l.likes = l.likes.includes(me.id) ? l.likes.filter(x => x !== me.id) : [...l.likes, me.id];
+      if (l.likes.includes(me.id) && l.ownerId !== me.id) notify(l.ownerId, me.firstName + ' ' + me.lastName + ' aime ton annonce « ' + l.title + ' ».', 'like');
+      save(); return json(res, 200, { likes: l.likes.length, likedByMe: l.likes.includes(me.id) });
+    }
+    const text = clean(body.text, 500); if (!text) return json(res, 400, { error: 'Commentaire vide.' });
+    l.comments.push({ id: id(), authorId: me.id, authorName: me.firstName + ' ' + me.lastName, text, createdAt: Date.now() });
+    if (l.ownerId !== me.id) notify(l.ownerId, me.firstName + ' ' + me.lastName + ' a commenté ton annonce « ' + l.title + ' ».', 'comment');
+    save(); return json(res, 201, { comments: l.comments });
+  }
   const listingMatch = p.match(/^\/api\/listings\/([a-z0-9-]+)$/);
   if (listingMatch) {
     const l = state.listings.find(x => x.id === listingMatch[1]);
     if (!l || (l.status !== 'approved' && (!me || (me.id !== l.ownerId && !me.isAdmin)))) return json(res, 404, { error: 'Annonce introuvable.' });
-    return json(res, 200, { listing: l });
+    return json(res, 200, { listing: { ...l, likes: l.likes || [], comments: l.comments || [], likedByMe: me ? (l.likes || []).includes(me.id) : false } });
   }
   if (p === '/api/my/listings') {
     if (need()) return;
@@ -333,8 +349,11 @@ async function api(req, res, url) {
     const text = clean(body.text, 1000), photo = validDataUrl(body.photo, ['image/']), video = validDataUrl(body.video, ['video/'], 9 * 1024 * 1024);
     if (!text && !photo && !video) return json(res, 400, { error: 'Écris quelque chose ou ajoute une photo ou une vidéo.' });
     if (photo === null || video === null) return json(res, 400, { error: 'Photo ou vidéo invalide ou trop lourde (vidéo courte, 6 Mo maximum).' });
-    const post = { id: id(), authorId: me.id, text, photo: photo || '', video: video || '', likes: [], comments: [], createdAt: Date.now() };
-    state.posts.push(post); save();
+    const tagIds = Array.isArray(body.tags) ? body.tags.filter(tid => state.users.some(u => u.id === tid && u.id !== me.id)).slice(0, 20) : [];
+    const post = { id: id(), authorId: me.id, text, photo: photo || '', video: video || '', likes: [], comments: [], tags: tagIds.map(tid => { const u = state.users.find(x => x.id === tid); return { id: tid, name: u.firstName + ' ' + u.lastName }; }), createdAt: Date.now() };
+    state.posts.push(post);
+    tagIds.forEach(tid => notify(tid, me.firstName + ' ' + me.lastName + ' t\'a identifié dans une publication.', 'tag'));
+    save();
     return json(res, 201, { post });
   }
   const likeMatch = p.match(/^\/api\/posts\/([a-z0-9-]+)\/like$/);

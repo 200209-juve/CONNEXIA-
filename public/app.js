@@ -170,6 +170,8 @@ async function runSearch() {
     <div class="actions" style="justify-content:center"><button class="btn ghost" onclick="showSearch()">Tout afficher</button><button class="btn" onclick="go('publish')">Publier</button></div></div>`
     + (all.length ? '<h2>En attendant, regarde ce qui est déjà sur CONNEXIA</h2>' + all.map(listingCard).join('') : '');
 }
+async function likeListing(id) { if (needLogin()) return; await post('/api/listings/' + id + '/like'); showListing(id); }
+async function commentListing(id) { try { await post('/api/listings/' + id + '/comments', { text: v('lc') }); showListing(id); } catch (e) { toast(e.message); } }
 async function showListing(id) {
   const { listing: l } = await api('/api/listings/' + id);
   app.innerHTML = `<button class="btn ghost small-btn" onclick="go('search')">← Retour</button>
@@ -183,6 +185,9 @@ async function showListing(id) {
       <button class="btn ghost block" onclick="showGroup('${l.id}')">Groupe de discussion de l'événement</button>
       <p class="muted small center">${FEDAPAY ? 'Paiement Mobile Money via FedaPay.' : 'Mode test : paiement simulé, aucun argent prélevé. Le vrai paiement Mobile Money arrive bientôt.'}</p>`
       : (l.ownerId !== 'system' ? `<button class="btn block" onclick="openChat('${l.ownerId}')">Écrire au vendeur</button>` : '')}
+    <div class="actions"><button onclick="likeListing('${l.id}')">${l.likedByMe ? '♥' : '♡'} J'aime · ${(l.likes || []).length}</button><button onclick="document.getElementById('lc').focus()">Commentaires · ${(l.comments || []).length}</button></div>
+    ${(l.comments || []).map(c => `<div class="comment"><strong>${esc(c.authorName)}</strong> ${esc(c.text)}</div>`).join('')}
+    ${ME ? `<div class="composer" style="margin-top:8px"><input type="text" id="lc" placeholder="Ton commentaire…"><button class="btn small-btn" onclick="commentListing('${l.id}')">Envoyer</button></div>` : '<p class="muted small">Connecte-toi pour aimer et commenter.</p>'}
     </article>`;
 }
 async function buyTicket(listingId) {
@@ -330,6 +335,7 @@ async function sendGroupText(listingId) { try { await post('/api/groups/' + list
 async function sendGroupPhoto(input, listingId) { try { const photo = await readPhoto(input.files[0]); await post('/api/groups/' + listingId, { photo }); showGroup(listingId); } catch (e) { toast(e.message); } }
 async function showCommunity() {
   const { posts } = await api('/api/posts'); const statuses = (await api('/api/statuses').catch(() => ({ statuses: [] }))).statuses;
+  const myFriends = ME ? (await api('/api/friends').catch(() => ({ friends: [] }))).friends : [];
   app.innerHTML = `<h1>Communauté</h1><div class="card"><h3>Statuts (24 h)</h3>
     <div style="display:flex;gap:14px;overflow-x:auto;padding:6px 2px">
     ${ME ? `<div class="center" style="min-width:72px;cursor:pointer" onclick="showStatusForm()"><div class="avatar big" style="margin:auto;border:3px dashed #ea580c;display:flex;align-items:center;justify-content:center;font-size:26px;color:#ea580c">+</div><div class="small">Mon statut</div></div>` : ''}
@@ -337,6 +343,7 @@ async function showCommunity() {
     </div><div id="status-view"></div></div><div class="card center"><h3>Invite tes amis sur CONNEXIA</h3><p class="muted">Plus on est nombreux, plus ça vit : discutez, publiez, rencontrez-vous dans la vraie vie.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Rejoins-moi sur CONNEXIA Là où ta ville se rencontre : événements, lieux, produits et prestataires près de chez toi. https://connexia229.vercel.app')}">Inviter sur WhatsApp</a></div>
     ${ME ? `<div class="card"><label>Quoi de neuf, ${esc(ME.firstName)} ?</label><textarea id="post-text" rows="2" placeholder="Écris ta publication…"></textarea>
       <label>Photo ou vidéo courte</label><input id="post-photo" type="file" accept="image/*,video/*">
+      ${myFriends.length ? `<label>Identifier des amis</label><div class="tag-picker">${myFriends.map(f => `<label class="tag-chip"><input type="checkbox" class="post-tag" value="${f.id}"> ${esc(f.firstName)} ${esc(f.lastName)}</label>`).join('')}</div>` : ''}
       <button class="btn block" onclick="doPost()">Publier</button></div>`
       : `<div class="empty"><h3>Rejoins la communauté</h3><p class="muted">Crée ton compte pour publier, aimer et commenter.</p><button class="btn" onclick="showAuth('register')">Créer mon compte</button></div>`}
     <div id="feed">${posts.length ? posts.map(postHtml).join('') : `<div class="empty"><h3>Sois le premier à publier</h3><p class="muted">Le fil attend ta première publication.</p></div>`}</div>`;
@@ -344,7 +351,7 @@ async function showCommunity() {
 function postHtml(p) {
   const a = p.author || { firstName: 'Membre', lastName: '' };
   return `<article class="card"><div class="row">${avatar(a)}<div class="grow"><strong>${esc(a.firstName)} ${esc(a.lastName)}</strong><div class="muted small">${new Date(p.createdAt).toLocaleString('fr-FR')}</div></div></div>
-    ${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.photo ? `<img class="post-photo" src="${p.photo}" alt="">` : ''}${p.video ? `<video class="post-photo" controls playsinline preload="metadata" src="${p.video}"></video>` : ''}
+    ${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.tags && p.tags.length ? `<p class="muted small">Avec ${p.tags.map(t => '<strong>' + esc(t.name) + '</strong>').join(', ')}</p>` : ''}${p.photo ? `<img class="post-photo" src="${p.photo}" alt="">` : ''}${p.video ? `<video class="post-photo" controls playsinline preload="metadata" src="${p.video}"></video>` : ''}
     <div class="actions"><button onclick="likePost('${p.id}')">${p.likedByMe ? '♥' : '♡'} ${p.likes.length}</button><button onclick="document.getElementById('c-${p.id}').focus()">${p.comments.length}</button></div>
     ${p.comments.map(c => `<div class="comment"><strong>${esc(c.authorName)}</strong> ${esc(c.text)}</div>`).join('')}
     ${ME ? `<div class="composer" style="margin-top:8px"><input type="text" id="c-${p.id}" placeholder="Ton commentaire…"><button class="btn small-btn" onclick="commentPost('${p.id}')">Envoyer</button></div>` : ''}
@@ -357,7 +364,8 @@ async function doPost() {
     const isVideo = f && f.type.startsWith('video/');
     const photo = isVideo ? '' : await readPhoto(f);
     const video = isVideo ? await readVideo(f) : '';
-    await post('/api/posts', { text: v('post-text'), photo, video }); toast('Publication envoyée'); showCommunity(); }
+    const tags = [...document.querySelectorAll('.post-tag:checked')].map(x => x.value);
+    await post('/api/posts', { text: v('post-text'), photo, video, tags }); toast('Publication envoyée'); showCommunity(); }
   catch (e) { toast(e.message); }
 }
 async function likePost(id) { if (needLogin()) return; await post(`/api/posts/${id}/like`); showCommunity(); }
