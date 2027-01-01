@@ -32,7 +32,8 @@ let pgPool = null;
 async function loadState() {
   if (process.env.DATABASE_URL) {
     const { Pool } = require('pg');
-    pgPool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
+    pgPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000, ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
+    pgPool.on('error', e => console.error('Pool:', e.message));
     await pgPool.query('CREATE TABLE IF NOT EXISTS connexia_state (id INT PRIMARY KEY, data JSONB NOT NULL)');
     const r = await pgPool.query('SELECT data FROM connexia_state WHERE id=1');
     if (r.rows.length) state = r.rows[0].data; else await saveState();
@@ -631,6 +632,6 @@ const server = http.createServer(async (req, res) => {
     res.end(fs.readFileSync(full));
   } catch (e) { console.error(e); json(res, 500, { error: 'Erreur du serveur, réessaie.' }); }
 });
-const ready = loadState().then(() => ensureAdmin());
+const ready = loadState().then(() => ensureAdmin()).catch(e => { console.error('Démarrage:', e.message); });
 if (!process.env.VERCEL) ready.then(() => server.listen(PORT, () => console.log('CONNEXIA en ligne sur le port', PORT)));
 module.exports = async (req, res) => { await ready; server.emit('request', req, res); };
