@@ -40,6 +40,28 @@ function renderTop() {
   document.querySelectorAll('#bottomnav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
 }
 document.querySelectorAll('#bottomnav button').forEach(b => b.onclick = () => go(b.dataset.nav));
+
+/* Bouton retour : flèche en haut + bouton retour du téléphone */
+const navStack = [];
+function updateBackBtn() { const b = document.getElementById('back-btn'); if (b) b.style.display = navStack.length ? 'inline-flex' : 'none'; }
+function goBack() {
+  const prev = navStack.pop(); updateBackBtn();
+  if (!prev) { go('home'); return; }
+  view = prev.view; app.innerHTML = prev.html; window.scrollTo(0, prev.scroll || 0); renderTop(); updateBackBtn();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, a, [onclick]');
+  if (!el || el.id === 'back-btn') return;
+  const before = { html: app.innerHTML, view, scroll: window.scrollY };
+  setTimeout(() => {
+    if (app.innerHTML !== before.html && before.html.indexOf('Chargement') === -1) {
+      navStack.push(before); if (navStack.length > 30) navStack.shift();
+      history.pushState({ connexia: navStack.length }, '');
+      updateBackBtn();
+    }
+  }, 700);
+}, true);
+window.addEventListener('popstate', () => { if (navStack.length) goBack(); });
 function go(v, arg) { view = v; renderTop(); window.scrollTo(0, 0); ({ home: showHome, search: () => showSearch(arg), publish: showPublish, community: showCommunity, account: showAccount }[v] || showHome)(); }
 
 async function showHome() {
