@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
+let webpush = null; try { webpush = require('web-push'); } catch (e) {}
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
@@ -23,7 +24,7 @@ function seed() {
       { id: 'evt-degue-party', type: 'evenement', title: 'DÈGUÈ PARTY — la Récré des Grands', price: 2000, city: 'Cotonou', date: 'Août 2027', description: 'La grande fête des grands. Date exacte et lieu précis bientôt annoncés.', photo: '', ownerId: 'system', status: 'approved', createdAt: Date.now() },
       { id: 'evt-content-creator-day', type: 'evenement', title: 'Content Creator Day', price: 5000, city: 'Porto-Novo', date: 'Avril 2027', description: 'La journée des créateurs de contenu. Date exacte et lieu précis bientôt annoncés.', photo: '', ownerId: 'system', status: 'approved', createdAt: Date.now() }
     ],
-    posts: [], friendRequests: [], friendships: [], messages: [], tickets: [], notifications: []
+    posts: [], friendRequests: [], friendships: [], messages: [], tickets: [], notifications: [], statuses: [], groups: {}, pushSubs: {}, vapid: null
   };
 }
 let state = seed();
@@ -58,7 +59,9 @@ async function reloadState() {
 function hashPassword(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 64).toString('hex'); }
 function checkPassword(pw, stored) { const [salt, hash] = String(stored || '').split(':'); if (!salt || !hash) return false; return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), crypto.scryptSync(pw, salt, 64)); }
 const id = () => crypto.randomBytes(9).toString('hex');
-function notify(userId, text, kind) { if (!userId) return; state.notifications = state.notifications || []; state.notifications.push({ id: id(), userId, text, kind: kind || 'info', read: false, createdAt: Date.now() }); if (state.notifications.length > 5000) state.notifications = state.notifications.slice(-5000); }
+function notify(userId, text, kind) { if (!userId) return; state.notifications = state.notifications || []; state.notifications.push({ id: id(), userId, text, kind: kind || 'info', read: false, createdAt: Date.now() }); if (state.notifications.length > 5000) state.notifications = state.notifications.slice(-5000); sendPush(userId, text); }
+function ensureVapid() { if (!webpush) return null; if (!state.vapid) { state.vapid = webpush.generateVAPIDKeys(); } webpush.setVapidDetails('mailto:contact@connexia229.vercel.app', state.vapid.publicKey, state.vapid.privateKey); return state.vapid; }
+function sendPush(userId, text) { try { const v = ensureVapid(); if (!v) return; const subs = (state.pushSubs || {})[userId] || []; subs.forEach(sub => webpush.sendNotification(sub, JSON.stringify({ title: 'CONNEXIA', body: text })).catch(() => {})); } catch (e) {} }
 const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 200);
 function validDataUrl(v, kinds) {
   if (!v) return '';
@@ -254,6 +257,71 @@ async function api(req, res, url) {
     return json(res, 200, { listings: state.listings.filter(l => l.ownerId === me.id).map(l => ({ ...l, ticketStats: stats[l.id] || null })) });
   }
   if (p === '/api/my/scanner') { if (need()) return; return json(res, 200, scannerInfo(me.id)); }
+
+
+  /* Statuts 24 h, comme WhatsApp */
+  if (p === '/api/statuses' && req.method === 'GET') {
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+    const list = (state.statuses || []).filter(x => x.createdAt > since).sort((a, b) => b.createdAt - a.createdAt)
+      .map(x => ({ ...x, author: publicUser(state.users.find(u => u.id === x.authorId)), viewers: x.authorId === (me && me.id) ? x.viewers.map(vid => { const vu = state.users.find(u => u.id === vid); return vu ? vu.firstName + ' ' + vu.lastName : ''; }).filter(Boolean) : undefined, views: x.viewers.length }));
+    return json(res, 200, { statuses: list });
+  }
+  if (p === '/api/statuses' && req.method === 'POST') {
+    if (need()) return;
+    const text = clean(body.text, 300), photo = validDataUrl(body.photo, ['image/']);
+    if (photo === null) return json(res, 400, { error: 'Photo invalide ou trop lourde.' });
+    if (!text && !photo) return json(res, 400, { error: 'Écris un statut ou ajoute une photo.' });
+    state.statuses = state.statuses || [];
+    const st = { id: id(), authorId: me.id, text, photo: photo || '', viewers: [], createdAt: Date.now() };
+    state.statuses.push(st); save();
+    return json(res, 201, { status: st });
+  }
+  const statusView = p.match(/^\/api\/statuses\/([a-z0-9-]+)\/view$/);
+  if (statusView && req.method === 'POST') {
+    if (need()) return;
+    const st = (state.statuses || []).find(x => x.id === statusView[1]);
+    if (st && st.authorId !== me.id && !st.viewers.includes(me.id)) { st.viewers.push(me.id); save(); }
+    return json(res, 200, { ok: true, views: st ? st.viewers.length : 0 });
+  }
+
+  /* Groupes de discussion par événement */
+  const groupMatch = p.match(/^\/api\/groups\/([a-z0-9-]+)$/);
+  if (groupMatch && req.method === 'GET') {
+    if (need()) return;
+    const listing = state.listings.find(l => l.id === groupMatch[1] && l.type === 'evenement');
+    if (!listing) return json(res, 404, { error: 'Événement introuvable.' });
+    state.groups = state.groups || {};
+    const g = state.groups[listing.id] || { members: [], messages: [] };
+    return json(res, 200, { title: listing.title, members: g.members.length, joined: g.members.includes(me.id), messages: g.messages.slice(-200).map(m => ({ ...m, author: publicUser(state.users.find(u => u.id === m.fromId)) })) });
+  }
+  if (groupMatch && req.method === 'POST') {
+    if (need()) return;
+    const listing = state.listings.find(l => l.id === groupMatch[1] && l.type === 'evenement');
+    if (!listing) return json(res, 404, { error: 'Événement introuvable.' });
+    state.groups = state.groups || {};
+    const g = state.groups[listing.id] = state.groups[listing.id] || { members: [], messages: [] };
+    if (!g.members.includes(me.id)) g.members.push(me.id);
+    const text = clean(body.text, 1000), photo = validDataUrl(body.photo, ['image/']), audio = validDataUrl(body.audio, ['audio/']);
+    if (photo === null || audio === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd.' });
+    if (text || photo || audio) {
+      g.messages.push({ id: id(), fromId: me.id, text, photo: photo || '', audio: audio || '', createdAt: Date.now() });
+      g.members.filter(mid => mid !== me.id).forEach(mid => notify(mid, me.firstName + ' a écrit dans le groupe ' + listing.title + '.', 'group'));
+    }
+    save();
+    return json(res, 201, { ok: true, members: g.members.length });
+  }
+
+  /* Notifications push, même application fermée */
+  if (p === '/api/push/key') { const v = ensureVapid(); return json(res, 200, { key: v ? v.publicKey : null }); }
+  if (p === '/api/push/subscribe' && req.method === 'POST') {
+    if (need()) return;
+    if (!body.subscription || !body.subscription.endpoint) return json(res, 400, { error: 'Abonnement invalide.' });
+    state.pushSubs = state.pushSubs || {};
+    const list = state.pushSubs[me.id] = state.pushSubs[me.id] || [];
+    if (!list.some(x => x.endpoint === body.subscription.endpoint)) list.push(body.subscription);
+    save();
+    return json(res, 201, { ok: true });
+  }
 
   /* Communauté */
   if (p === '/api/posts' && req.method === 'GET') {

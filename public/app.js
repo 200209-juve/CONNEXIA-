@@ -76,10 +76,22 @@ async function refreshNotifications() {
   } catch (e) {}
 }
 setInterval(refreshNotifications, 30000);
+function urlBase64ToUint8Array(base64) { const pad = '='.repeat((4 - base64.length % 4) % 4); const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); }
 async function enablePhoneNotifications() {
   if (!window.Notification) { toast('Ton navigateur ne permet pas les alertes.'); return; }
   const r = await Notification.requestPermission();
-  toast(r === 'granted' ? 'Alertes activées.' : 'Alertes refusées, tu verras quand même la cloche rouge.');
+  if (r !== 'granted') { toast('Alertes refusées, tu verras quand même la cloche orange.'); return; }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const { key } = await api('/api/push/key');
+    if (key && reg.pushManager) {
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+      await post('/api/push/subscribe', { subscription: sub.toJSON() });
+      toast('Alertes activées, même application fermée.');
+      return;
+    }
+  } catch (e) {}
+  toast('Alertes activées quand l\'application est ouverte.');
 }
 async function showNotifications() {
   const d = await api('/api/notifications');
@@ -157,6 +169,7 @@ async function showListing(id) {
     <a class="btn ghost block" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(l.title + ' — ' + (l.price ? money(l.price) : 'Gratuit') + ' · ' + l.city + (l.date ? ' · ' + l.date : '') + '\nVoir sur CONNEXIA : https://connexia229.vercel.app')}">Partager sur WhatsApp / en statut</a>
     ${l.type === 'evenement' ? `<label>Nombre de tickets</label><input type="number" id="qty" value="1" min="1" max="10">
       <button class="btn block" onclick="buyTicket('${l.id}')">Acheter un ticket</button>
+      <button class="btn ghost block" onclick="showGroup('${l.id}')">Groupe de discussion de l'événement</button>
       <p class="muted small center">${FEDAPAY ? 'Paiement Mobile Money via FedaPay.' : 'Mode test : paiement simulé, aucun argent prélevé. Le vrai paiement Mobile Money arrive bientôt.'}</p>`
       : (l.ownerId !== 'system' ? `<button class="btn block" onclick="openChat('${l.ownerId}')">Écrire au vendeur</button>` : '')}
     </article>`;
@@ -272,9 +285,45 @@ async function doPublish() {
 }
 
 /* Communauté */
+
+let STATUSES = [];
+async function loadStatuses() { STATUSES = (await api('/api/statuses')).statuses; }
+function showStatusForm() {
+  document.getElementById('status-view').innerHTML = `<label>Ton statut</label><input id="status-text" placeholder="Ex : En route pour la soirée !">
+    <label>Photo (optionnel)</label><input id="status-photo" type="file" accept="image/*">
+    <button class="btn block" onclick="doStatus()">Publier mon statut (24 h)</button>`;
+}
+async function doStatus() {
+  try { const photo = await readPhoto(document.getElementById('status-photo').files[0]); await post('/api/statuses', { text: v('status-text'), photo }); toast('Statut publié pour 24 h.'); showCommunity(); }
+  catch (e) { toast(e.message); }
+}
+async function viewStatus(id) {
+  await loadStatuses();
+  const st = STATUSES.find(x => x.id === id); if (!st) return;
+  if (ME && st.author.id !== ME.id) post('/api/statuses/' + id + '/view').catch(() => {});
+  document.getElementById('status-view').innerHTML = `<div class="card center">${st.photo ? `<img src="${st.photo}" style="width:100%;border-radius:12px" alt="">` : ''}<p><strong>${esc(st.author.firstName)} ${esc(st.author.lastName)}</strong></p><p>${esc(st.text)}</p>
+    <p class="muted small">${new Date(st.createdAt).toLocaleString('fr-FR')}${st.viewers ? ' · Vu par ' + st.views + ' personne(s)' + (st.viewers.length ? ' : ' + esc(st.viewers.join(', ')) : '') : ''}</p></div>`;
+}
+async function showGroup(listingId) {
+  if (needLogin()) return;
+  const g = await api('/api/groups/' + listingId);
+  app.innerHTML = `<button class="btn ghost small-btn" onclick="showListing('${listingId}')">← Événement</button>
+    <h1>Groupe : ${esc(g.title)}</h1><p class="muted">${g.members} membre(s) · discutez avant, pendant et après l'événement.</p>
+    <div class="chat">${g.messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}"><strong class="small">${esc(m.author.firstName)}</strong><br>${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}</div>`).join('') || '<p class="muted center">Sois le premier à écrire dans le groupe.</p>'}</div>
+    <div class="composer"><label class="icon-btn" style="display:flex;align-items:center;justify-content:center" title="Photo">${ICON.camera}<input type="file" accept="image/*" hidden onchange="sendGroupPhoto(this,'${listingId}')"></label>
+    <input type="text" id="group-text" placeholder="Écris au groupe…" onkeydown="if(event.key==='Enter')sendGroupText('${listingId}')">
+    <button class="btn" onclick="sendGroupText('${listingId}')">Envoyer</button></div>`;
+  window.scrollTo(0, document.body.scrollHeight);
+}
+async function sendGroupText(listingId) { try { await post('/api/groups/' + listingId, { text: v('group-text') }); showGroup(listingId); } catch (e) { toast(e.message); } }
+async function sendGroupPhoto(input, listingId) { try { const photo = await readPhoto(input.files[0]); await post('/api/groups/' + listingId, { photo }); showGroup(listingId); } catch (e) { toast(e.message); } }
 async function showCommunity() {
-  const { posts } = await api('/api/posts');
-  app.innerHTML = `<h1>Communauté</h1><div class="card center"><h3>Invite tes amis sur CONNEXIA</h3><p class="muted">Plus on est nombreux, plus ça vit : discutez, publiez, rencontrez-vous dans la vraie vie.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Rejoins-moi sur CONNEXIA Là où ta ville se rencontre : événements, lieux, produits et prestataires près de chez toi. https://connexia229.vercel.app')}">Inviter sur WhatsApp</a></div>
+  const { posts } = await api('/api/posts'); const statuses = (await api('/api/statuses').catch(() => ({ statuses: [] }))).statuses;
+  app.innerHTML = `<h1>Communauté</h1><div class="card"><h3>Statuts (24 h)</h3>
+    <div style="display:flex;gap:14px;overflow-x:auto;padding:6px 2px">
+    ${ME ? `<div class="center" style="min-width:72px;cursor:pointer" onclick="showStatusForm()"><div class="avatar big" style="margin:auto;border:3px dashed #ea580c;display:flex;align-items:center;justify-content:center;font-size:26px;color:#ea580c">+</div><div class="small">Mon statut</div></div>` : ''}
+    ${statuses.map(st => `<div class="center" style="min-width:72px;cursor:pointer" onclick="viewStatus('${st.id}')">${st.photo ? `<img class="avatar big" style="border:3px solid #6d28d9" src="${st.photo}" alt="">` : `<div class="avatar big" style="margin:auto;border:3px solid #6d28d9;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6d28d9">${esc((st.author.firstName || '?')[0])}</div>`}<div class="small">${esc(st.author.firstName)}</div></div>`).join('') || '<p class="muted small">Aucun statut pour le moment.</p>'}
+    </div><div id="status-view"></div></div><div class="card center"><h3>Invite tes amis sur CONNEXIA</h3><p class="muted">Plus on est nombreux, plus ça vit : discutez, publiez, rencontrez-vous dans la vraie vie.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Rejoins-moi sur CONNEXIA Là où ta ville se rencontre : événements, lieux, produits et prestataires près de chez toi. https://connexia229.vercel.app')}">Inviter sur WhatsApp</a></div>
     ${ME ? `<div class="card"><label>Quoi de neuf, ${esc(ME.firstName)} ?</label><textarea id="post-text" rows="2" placeholder="Écris ta publication…"></textarea>
       <label>Photo (galerie ou appareil photo)</label><input id="post-photo" type="file" accept="image/*">
       <button class="btn block" onclick="doPost()">Publier</button></div>`
