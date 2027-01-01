@@ -67,7 +67,7 @@ function validDataUrl(v, kinds) {
   if (!m || !kinds.some(k => m[1].startsWith(k))) return null;
   return v;
 }
-function publicUser(u) { return u ? { id: u.id, firstName: u.firstName, lastName: u.lastName, city: u.city, bio: u.bio || '', photo: u.photo || '', isAdmin: !!u.isAdmin } : null; }
+function publicUser(u) { return u ? { id: u.id, firstName: u.firstName, lastName: u.lastName, city: u.city, bio: u.bio || '', photo: u.photo || '', isAdmin: !!u.isAdmin, mustChangePassword: !!u.mustChangePassword } : null; }
 function sessionUser(req) {
   const cookie = req.headers.cookie || '';
   const m = cookie.match(/connexia_session=([a-f0-9]+)/);
@@ -207,7 +207,7 @@ async function api(req, res, url) {
     const current = String(body.current || ''), next = String(body.next || '');
     if (!checkPassword(current, me.password)) return json(res, 403, { error: 'Mot de passe actuel incorrect.' });
     if (next.length < 6) return json(res, 400, { error: 'Nouveau mot de passe : 6 caractères minimum.' });
-    me.password = hashPassword(next); save();
+    me.password = hashPassword(next); me.mustChangePassword = false; save();
     return json(res, 200, { ok: true });
   }
   if (p === '/api/users') {
@@ -455,7 +455,7 @@ async function api(req, res, url) {
       const pw = String(body.password || '');
       if (!u) return json(res, 404, { error: 'Utilisateur introuvable.' });
       if (pw.length < 6) return json(res, 400, { error: 'Mot de passe : 6 caractères minimum.' });
-      u.password = hashPassword(pw); save();
+      u.password = hashPassword(pw); u.mustChangePassword = true; save();
       return json(res, 200, { ok: true });
     }
     if (p === '/api/admin/listings/decide' && req.method === 'POST') {
