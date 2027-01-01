@@ -136,3 +136,5 @@ body.basic .card img,body.basic .bubble img,body.basic .post-photo,body.basic .a
 
 .tag-picker{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .tag-chip{background:#f5f0ff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;display:flex;gap:6px;align-items:center}
+
+/* social v2 */
