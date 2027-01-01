@@ -168,7 +168,7 @@ async function api(req, res, url) {
   if (body === null) return;
   const p = url.pathname;
 
-  if (p === '/api/me') return json(res, 200, { user: publicUser(me), fedapay: fedapayReady(), cities: CITIES, scanner: me ? scannerInfo(me.id) : { enabled: false, listings: [] } });
+  if (p === '/api/me') { if (me) { me.lastSeenAt = Date.now(); save(); } return json(res, 200, { user: publicUser(me), fedapay: fedapayReady(), cities: CITIES, scanner: me ? scannerInfo(me.id) : { enabled: false, listings: [] } }); }
   if (p === '/api/register' && req.method === 'POST') {
     const firstName = clean(body.firstName, 50), lastName = clean(body.lastName, 50), phone = clean(body.phone, 30).replace(/[\s-]/g, '');
     const city = CITIES.includes(body.city) ? body.city : 'Cotonou';
@@ -396,8 +396,13 @@ async function api(req, res, url) {
   if (msgMatch && req.method === 'GET') {
     if (need()) return;
     const other = msgMatch[1];
-    const msgs = state.messages.filter(m => (m.fromId === me.id && m.toId === other) || (m.fromId === other && m.toId === me.id)).slice(-200);
-    return json(res, 200, { messages: msgs, user: publicUser(state.users.find(u => u.id === other)) });
+    const otherUser = state.users.find(u => u.id === other);
+    let changed = false;
+    state.messages.forEach(m => { if (m.fromId === other && m.toId === me.id && !m.readAt) { m.readAt = Date.now(); changed = true; } });
+    if (changed) save();
+    const msgs = state.messages.filter(m => (m.fromId === me.id && m.toId === other) || (m.fromId === other && m.toId === me.id)).slice(-200)
+      .map(m => ({ ...m, status: m.readAt ? 'read' : ((otherUser && otherUser.lastSeenAt && otherUser.lastSeenAt >= m.createdAt) ? 'delivered' : 'sent') }));
+    return json(res, 200, { messages: msgs, user: publicUser(otherUser), online: !!(otherUser && otherUser.lastSeenAt && Date.now() - otherUser.lastSeenAt < 90000) });
   }
   if (msgMatch && req.method === 'POST') {
     if (need()) return;
