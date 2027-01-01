@@ -24,7 +24,7 @@ function seed() {
       { id: 'evt-degue-party', type: 'evenement', title: 'DÈGUÈ PARTY — la Récré des Grands', price: 2000, city: 'Cotonou', date: 'Août 2027', description: 'La grande fête des grands. Date exacte et lieu précis bientôt annoncés.', photo: '', ownerId: 'system', status: 'approved', createdAt: Date.now() },
       { id: 'evt-content-creator-day', type: 'evenement', title: 'Content Creator Day', price: 5000, city: 'Porto-Novo', date: 'Avril 2027', description: 'La journée des créateurs de contenu. Date exacte et lieu précis bientôt annoncés.', photo: '', ownerId: 'system', status: 'approved', createdAt: Date.now() }
     ],
-    posts: [], friendRequests: [], friendships: [], messages: [], tickets: [], notifications: [], statuses: [], groups: {}, pushSubs: {}, vapid: null
+    posts: [], friendRequests: [], friendships: [], messages: [], tickets: [], notifications: [], statuses: [], groups: {}, pushSubs: {}, vapid: null, calls: []
   };
 }
 let state = seed();
@@ -437,6 +437,34 @@ async function api(req, res, url) {
     if (Date.now() - m.createdAt > 15 * 60 * 1000) return json(res, 400, { error: 'Trop tard : on peut modifier un message pendant 15 minutes seulement.' });
     const text = clean(body.text, 1000); if (!text) return json(res, 400, { error: 'Message vide.' });
     m.text = text; m.edited = true; save(); return json(res, 200, { ok: true });
+  }
+
+  /* Appels vocaux (signalisation WebRTC) */
+  state.calls = (state.calls || []).filter(c => Date.now() - c.createdAt < 10 * 60 * 1000);
+  if (p === '/api/calls' && req.method === 'POST') {
+    if (need()) return;
+    const to = state.users.find(u => u.id === clean(body.toId, 60));
+    if (!to) return json(res, 404, { error: 'Personne introuvable.' });
+    const call = { id: id(), fromId: me.id, toId: to.id, offer: body.offer || null, answer: null, iceFrom: [], iceTo: [], status: 'ringing', createdAt: Date.now() };
+    state.calls.push(call); notify(to.id, me.firstName + ' ' + me.lastName + ' t\'appelle sur CONNEXIA.', 'call'); save();
+    return json(res, 201, { callId: call.id });
+  }
+  if (p === '/api/calls/incoming') {
+    if (need()) return;
+    const c = state.calls.find(x => x.toId === me.id && x.status === 'ringing' && Date.now() - x.createdAt < 60000);
+    if (!c) return json(res, 200, { call: null });
+    const from = state.users.find(u => u.id === c.fromId);
+    return json(res, 200, { call: { id: c.id, offer: c.offer, from: publicUser(from) } });
+  }
+  const callMatch = p.match(/^\/api\/calls\/([a-z0-9-]+)(?:\/(answer|ice|end))?$/);
+  if (callMatch) {
+    if (need()) return;
+    const c = state.calls.find(x => x.id === callMatch[1] && (x.fromId === me.id || x.toId === me.id));
+    if (!c) return json(res, 404, { error: 'Appel introuvable.' });
+    if (callMatch[2] === 'answer') { c.answer = body.answer || null; c.status = 'active'; save(); return json(res, 200, { ok: true }); }
+    if (callMatch[2] === 'ice') { (me.id === c.fromId ? c.iceFrom : c.iceTo).push(body.candidate); save(); return json(res, 200, { ok: true }); }
+    if (callMatch[2] === 'end') { c.status = body.status === 'refused' ? 'refused' : 'ended'; save(); return json(res, 200, { ok: true }); }
+    return json(res, 200, { status: c.status, answer: c.answer, ice: me.id === c.fromId ? c.iceTo : c.iceFrom });
   }
 
   /* Tickets */

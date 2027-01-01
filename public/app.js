@@ -2,7 +2,7 @@
 const app = document.getElementById('app');
 let ME = null, adminUnlockedNow = false, CITIES = [], FEDAPAY = false, view = 'home', deferredInstall = null;
 const TYPE_LABEL = { evenement: 'Événements', lieu: 'Lieux à louer', produit: 'Acheter et vendre', prestataire: 'Prestataires' };
-const ICON = {home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>`, search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`, plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`, users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7M18.5 15.3c1.6.7 2.6 2.2 3 4.7"/></svg>`, user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>`, calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`, pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>`, bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2"/></svg>`, tool: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 1 5.6-3.7l-3 3 1.4 2.8 3.5-.5a4 4 0 0 1-5.3 4.4L7 22.2a2 2 0 0 1-2.8-2.8l9.7-9.7a4 4 0 0 1 .6-3.2Z"/></svg>`, megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 14-5v12L3 13v-2Z"/><path d="M7 13v6a2 2 0 0 0 4 0v-4.5M20 9a4 4 0 0 1 0 6"/></svg>`, message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>`, ticket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg>`, camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>`, shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10v-5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>`, logout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>`, heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg>`, phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>`, bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>`, mic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`, clip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L12 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4"/></svg>`, send: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>`, lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`};
+const ICON = {home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>`, search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`, plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`, users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7M18.5 15.3c1.6.7 2.6 2.2 3 4.7"/></svg>`, user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>`, calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`, pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>`, bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2"/></svg>`, tool: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 1 5.6-3.7l-3 3 1.4 2.8 3.5-.5a4 4 0 0 1-5.3 4.4L7 22.2a2 2 0 0 1-2.8-2.8l9.7-9.7a4 4 0 0 1 .6-3.2Z"/></svg>`, megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 14-5v12L3 13v-2Z"/><path d="M7 13v6a2 2 0 0 0 4 0v-4.5M20 9a4 4 0 0 1 0 6"/></svg>`, message: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>`, ticket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg>`, camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.5"/></svg>`, shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10v-5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>`, logout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>`, heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/></svg>`, phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>`, bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>`, phoneCall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>`, mic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`, clip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L12 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6l7.4-7.4"/></svg>`, send: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>`, lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`};
 const TYPE_ICON = { evenement: ICON.calendar, lieu: ICON.pin, produit: ICON.bag, prestataire: ICON.tool };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => (n || 0).toLocaleString('fr-FR') + ' FCFA';
@@ -487,7 +487,7 @@ async function openChat(userId) {
   chatWith = userId;
   const { messages, user, online } = await api('/api/messages/' + userId); chatMessages = messages; replyToMsg = null;
   app.innerHTML = `<button class="btn ghost small-btn" onclick="showConversations()">← Messages</button>
-    <div class="row" style="margin-top:12px">${avatar(user)}<div><h2 style="margin:0">${esc(user.firstName)} ${esc(user.lastName)}</h2><div class="muted small">${online ? 'En ligne' : ''}</div></div></div>
+    <div class="row" style="margin-top:12px">${avatar(user)}<div><h2 style="margin:0">${esc(user.firstName)} ${esc(user.lastName)}</h2><div class="muted small">${online ? 'En ligne' : ''}</div></div><button class="chat-icon call-btn" onclick="startCall('${user.id}','${esc(user.firstName)} ${esc(user.lastName)}')" title="Appel vocal">${ICON.phoneCall}</button></div>
     <div class="chat" id="chat-box">${messages.length ? chatHtml(messages) : '<p class="muted center">Dis bonjour</p>'}</div>
     <div id="reply-bar" class="reply-bar" hidden><span></span><button onclick="cancelReply()" aria-label="Annuler la réponse">✕</button></div>
     <div class="chat-composer">
@@ -577,6 +577,81 @@ function bindMic() {
   btn.addEventListener('pointerup', release);
   btn.addEventListener('pointercancel', release);
 }
+
+/* Appels vocaux */
+let pc = null, callId = null, callTimer = null, callSeconds = 0, callPoll = null, localStream = null, seenIce = 0;
+function callOverlay(name, status, buttons) {
+  let o = document.getElementById('call-overlay'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'call-overlay'; o.className = 'call-overlay';
+  o.innerHTML = `<div class="call-name">${esc(name)}</div><div class="call-status" id="call-status">${status}</div><div class="call-actions">${buttons}</div><audio id="call-audio" autoplay></audio>`;
+  document.body.appendChild(o);
+}
+function closeCall() {
+  clearInterval(callPoll); clearInterval(callTimer);
+  if (pc) { pc.close(); pc = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  const o = document.getElementById('call-overlay'); if (o) o.remove();
+  callId = null; seenIce = 0;
+}
+async function endCall(status) { if (callId) { try { await post('/api/calls/' + callId + '/end', { status: status || 'ended' }); } catch (e) {} } closeCall(); }
+function newPc() {
+  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  pc.ontrack = e => { const a = document.getElementById('call-audio'); if (a) a.srcObject = e.streams[0]; startCallTimer(); };
+  pc.onicecandidate = e => { if (e.candidate && callId) post('/api/calls/' + callId + '/ice', { candidate: e.candidate }).catch(() => {}); };
+  pc.onconnectionstatechange = () => { if (pc && ['disconnected','failed','closed'].includes(pc.connectionState)) { toast('Appel terminé.'); closeCall(); } };
+  return pc;
+}
+function startCallTimer() { if (callTimer) return; callSeconds = 0;
+  callTimer = setInterval(() => { callSeconds++; const el = document.getElementById('call-status'); if (el) el.textContent = fmtDur(callSeconds); }, 1000); }
+async function pollCall() {
+  if (!callId || !pc) return;
+  try { const d = await api('/api/calls/' + callId);
+    if (d.status === 'refused') { toast('Appel refusé.'); closeCall(); return; }
+    if (d.status === 'ended') { toast('Appel terminé.'); closeCall(); return; }
+    if (d.answer && !pc.currentRemoteDescription) await pc.setRemoteDescription(d.answer);
+    const ice = d.ice || [];
+    for (let i = seenIce; i < ice.length; i++) { try { await pc.addIceCandidate(ice[i]); } catch (e) {} }
+    seenIce = ice.length;
+  } catch (e) {}
+}
+async function startCall(userId, name) {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    newPc(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    const d = await post('/api/calls', { toId: userId, offer });
+    callId = d.callId;
+    callOverlay(name, 'Appel en cours…', `<button class="call-end" onclick="endCall()">Raccrocher</button>`);
+    const a = document.getElementById('call-audio'); if (a && pc) pc.ontrack = e => { a.srcObject = e.streams[0]; startCallTimer(); };
+    clearInterval(callPoll); callPoll = setInterval(pollCall, 1500);
+    setTimeout(() => { if (callId && !callTimer) { toast('Pas de réponse.'); endCall(); } }, 60000);
+  } catch (e) { toast('Micro refusé. Autorise le micro pour appeler.'); closeCall(); }
+}
+async function acceptCall() {
+  const inc = window._incomingCall; if (!inc) return;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    callId = inc.id; newPc(); localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    await pc.setRemoteDescription(inc.offer);
+    const answer = await pc.createAnswer(); await pc.setLocalDescription(answer);
+    await post('/api/calls/' + callId + '/answer', { answer });
+    callOverlay(inc.from.firstName + ' ' + inc.from.lastName, 'Connexion…', `<button class="call-end" onclick="endCall()">Raccrocher</button>`);
+    const a = document.getElementById('call-audio'); if (a && pc) pc.ontrack = e => { a.srcObject = e.streams[0]; startCallTimer(); };
+    clearInterval(callPoll); callPoll = setInterval(pollCall, 1500);
+  } catch (e) { toast('Micro refusé. Autorise le micro pour répondre.'); endCall('refused'); }
+}
+async function refuseCall() { const inc = window._incomingCall; window._incomingCall = null;
+  if (inc) { try { await post('/api/calls/' + inc.id + '/end', { status: 'refused' }); } catch (e) {} } closeCall(); }
+async function checkIncomingCall() {
+  if (!ME || callId || document.getElementById('call-overlay')) return;
+  try { const d = await api('/api/calls/incoming'); if (!d.call) return;
+    window._incomingCall = d.call;
+    callOverlay(d.call.from.firstName + ' ' + d.call.from.lastName, 'Appel vocal entrant…',
+      `<button class="call-accept" onclick="acceptCall()">Répondre</button><button class="call-end" onclick="refuseCall()">Refuser</button>`);
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+  } catch (e) {}
+}
+setInterval(checkIncomingCall, 4000);
 
 /* Tickets + scanner */
 async function showMyTickets() {
