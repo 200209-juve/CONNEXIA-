@@ -229,7 +229,7 @@ async function api(req, res, url) {
     const photo = validDataUrl(body.photo, ['image/']);
     if (!type || !title) return json(res, 400, { error: 'Choisis la rubrique et mets un titre.' });
     if (photo === null) return json(res, 400, { error: 'Photo invalide ou trop lourde.' });
-    const listing = { id: id(), type, title, price, city: CITIES.includes(body.city) ? body.city : me.city, date: type === 'evenement' ? clean(body.date, 60) : '', description: clean(body.description, 600), photo: photo || '', ownerId: me.id, ownerName: me.firstName + ' ' + me.lastName, status: me.isAdmin ? 'approved' : 'pending', createdAt: Date.now() };
+    const listing = { id: id(), type, title, price, city: CITIES.includes(body.city) ? body.city : me.city, date: type === 'evenement' ? clean(body.date, 60) : '', extra: clean(body.extra, 80), description: clean(body.description, 600), photo: photo || '', ownerId: me.id, ownerName: me.firstName + ' ' + me.lastName, status: me.isAdmin ? 'approved' : 'pending', createdAt: Date.now() };
     state.listings.push(listing); save();
     return json(res, 201, { listing, message: listing.status === 'approved' ? 'Annonce publiée.' : 'Annonce envoyée. Elle apparaîtra après validation.' });
   }
