@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: connexia
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_PHONE
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_FIRST_NAME
+        value: Loïc
+      - key: ADMIN_LAST_NAME
+        value: Juvenal
+      - key: FEDAPAY_SECRET_KEY
+        sync: false
