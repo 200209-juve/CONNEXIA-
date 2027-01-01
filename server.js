@@ -66,7 +66,7 @@ const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 200)
 function validDataUrl(v, kinds) {
   if (!v) return '';
   if (typeof v !== 'string' || v.length > 2.5 * 1024 * 1024) return null;
-  const m = v.match(/^data:([a-z]+\/[a-z0-9.+-]+);base64,/i);
+  const m = v.match(/^data:([a-z]+\/[a-z0-9.+-]+)(;[^,]*)?;base64,/i);
   if (!m || !kinds.some(k => m[1].startsWith(k))) return null;
   return v;
 }
