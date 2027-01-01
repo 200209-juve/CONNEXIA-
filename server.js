@@ -23,7 +23,7 @@ function seed() {
       { id: 'evt-degue-party', type: 'evenement', title: 'DÈGUÈ PARTY — la Récré des Grands', price: 2000, city: 'Cotonou', date: 'Août 2027', description: 'La grande fête des grands. Date exacte et lieu précis bientôt annoncés.', photo: '', ownerId: 'system', status: 'approved', createdAt: Date.now() },
       { id: 'evt-content-creator-day', type: 'evenement', title: 'Content Creator Day', price: 5000, city: 'Porto-Novo', date: 'Avril 2027', description: 'La journée des créateurs de contenu. Date exacte et lieu précis bientôt annoncés.', photo: '', ownerId: 'system', status: 'approved', createdAt: Date.now() }
     ],
-    posts: [], friendRequests: [], friendships: [], messages: [], tickets: []
+    posts: [], friendRequests: [], friendships: [], messages: [], tickets: [], notifications: []
   };
 }
 let state = seed();
@@ -58,6 +58,7 @@ async function reloadState() {
 function hashPassword(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 64).toString('hex'); }
 function checkPassword(pw, stored) { const [salt, hash] = String(stored || '').split(':'); if (!salt || !hash) return false; return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), crypto.scryptSync(pw, salt, 64)); }
 const id = () => crypto.randomBytes(9).toString('hex');
+function notify(userId, text, kind) { if (!userId) return; state.notifications = state.notifications || []; state.notifications.push({ id: id(), userId, text, kind: kind || 'info', read: false, createdAt: Date.now() }); if (state.notifications.length > 5000) state.notifications = state.notifications.slice(-5000); }
 const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 200);
 function validDataUrl(v, kinds) {
   if (!v) return '';
@@ -230,7 +231,7 @@ async function api(req, res, url) {
     if (!type || !title) return json(res, 400, { error: 'Choisis la rubrique et mets un titre.' });
     if (photo === null) return json(res, 400, { error: 'Photo invalide ou trop lourde.' });
     const listing = { id: id(), type, title, price, city: CITIES.includes(body.city) ? body.city : me.city, date: type === 'evenement' ? clean(body.date, 60) : '', extra: clean(body.extra, 80), description: clean(body.description, 600), photo: photo || '', ownerId: me.id, ownerName: me.firstName + ' ' + me.lastName, status: me.isAdmin ? 'approved' : 'pending', createdAt: Date.now() };
-    state.listings.push(listing); save();
+    state.listings.push(listing); if (listing.status === 'pending') state.users.filter(u => u.isAdmin).forEach(u => notify(u.id, 'Nouvelle annonce à valider : ' + listing.title, 'listing')); save();
     return json(res, 201, { listing, message: listing.status === 'approved' ? 'Annonce publiée.' : 'Annonce envoyée. Elle apparaîtra après validation.' });
   }
   const listingMatch = p.match(/^\/api\/listings\/([a-z0-9-]+)$/);
@@ -292,7 +293,7 @@ async function api(req, res, url) {
     if (toId === me.id || !state.users.some(u => u.id === toId)) return json(res, 400, { error: 'Personne introuvable.' });
     if (friendsOf(me.id).includes(toId)) return json(res, 409, { error: 'Vous êtes déjà amis.' });
     if (state.friendRequests.some(r => r.status === 'pending' && ((r.fromId === me.id && r.toId === toId) || (r.fromId === toId && r.toId === me.id)))) return json(res, 409, { error: 'Invitation déjà en attente.' });
-    state.friendRequests.push({ id: id(), fromId: me.id, toId, status: 'pending', createdAt: Date.now() }); save();
+    state.friendRequests.push({ id: id(), fromId: me.id, toId, status: 'pending', createdAt: Date.now() }); notify(toId, me.firstName + ' ' + me.lastName + ' veut être ton ami sur CONNEXIA.', 'friend'); save();
     return json(res, 201, { ok: true });
   }
   if (p === '/api/friends/respond' && req.method === 'POST') {
@@ -300,7 +301,7 @@ async function api(req, res, url) {
     const r = state.friendRequests.find(x => x.id === clean(body.requestId, 40) && x.toId === me.id && x.status === 'pending');
     if (!r) return json(res, 404, { error: 'Invitation introuvable.' });
     r.status = body.accept ? 'accepted' : 'refused';
-    if (body.accept) state.friendships.push([me.id, r.fromId]);
+    if (body.accept) { state.friendships.push([me.id, r.fromId]); notify(r.fromId, me.firstName + ' ' + me.lastName + ' a accepté ta demande d\'ami.', 'friend'); }
     save(); return json(res, 200, { ok: true });
   }
 
@@ -332,7 +333,7 @@ async function api(req, res, url) {
     if (photo === null || audio === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd.' });
     if (!text && !photo && !audio) return json(res, 400, { error: 'Message vide.' });
     const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', createdAt: Date.now() };
-    state.messages.push(msg); save();
+    state.messages.push(msg); notify(other, me.firstName + ' ' + me.lastName + ' t\'a envoyé un message.', 'message'); save();
     return json(res, 201, { message: msg });
   }
 
@@ -348,6 +349,7 @@ async function api(req, res, url) {
       const ticket = { id: id(), code: 'CNX-' + crypto.randomBytes(6).toString('hex').toUpperCase(), listingId: listing.id, listingTitle: listing.title, buyerId: me.id, organizerId: listing.ownerId, sellerId: listing.ownerId, price, commission: Math.round(price * 0.10), organizerAmount: price - Math.round(price * 0.10), status: fedapayReady() ? 'pending_payment' : 'test_paid', used: false, createdAt: Date.now() };
       state.tickets.push(ticket); created.push(ticket);
     }
+    if (listing.ownerId !== me.id) notify(listing.ownerId, qty + ' ticket(s) vendu(s) pour ' + listing.title + '.', 'ticket');
     save();
     let paymentUrl = null, note = 'Mode test : paiement simulé, aucun argent prélevé. Le vrai paiement Mobile Money arrive avec FedaPay.';
     if (fedapayReady()) {
@@ -403,6 +405,17 @@ async function api(req, res, url) {
     return json(res, 200, { ok: true });
   }
 
+  if (p === '/api/notifications') {
+    if (need()) return;
+    const mine = (state.notifications || []).filter(n => n.userId === me.id).sort((a, b) => b.createdAt - a.createdAt).slice(0, 50);
+    return json(res, 200, { notifications: mine, unread: mine.filter(n => !n.read).length });
+  }
+  if (p === '/api/notifications/read' && req.method === 'POST') {
+    if (need()) return;
+    (state.notifications || []).forEach(n => { if (n.userId === me.id) n.read = true; }); save();
+    return json(res, 200, { ok: true });
+  }
+
   /* Admin : verrou PIN (empreinte côté téléphone en raccourci) */
   if (p.startsWith('/api/admin/')) {
     if (!me || !me.isAdmin) return json(res, 403, { error: 'Réservé à l\'admin.' });
@@ -432,7 +445,7 @@ async function api(req, res, url) {
     if (p === '/api/admin/listings/decide' && req.method === 'POST') {
       const l = state.listings.find(x => x.id === clean(body.listingId, 60));
       if (!l) return json(res, 404, { error: 'Annonce introuvable.' });
-      l.status = body.approve ? 'approved' : 'refused'; save();
+      l.status = body.approve ? 'approved' : 'refused'; notify(l.ownerId, body.approve ? 'Ton annonce « ' + l.title + ' » est validée et visible par tout le monde.' : 'Ton annonce « ' + l.title + ' » a été refusée. Modifie-la et republie.', 'listing'); save();
       return json(res, 200, { ok: true, status: l.status });
     }
   }
