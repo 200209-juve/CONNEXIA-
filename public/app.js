@@ -154,24 +154,43 @@ async function doLogout() { await post('/api/logout'); ME = null; renderTop(); g
 
 /* Publier */
 const PUBLISH_FIELDS = {
-  evenement: { title: 'Nom de ton événement', titlePh: 'Ex : Soirée grillades à Calavi', price: 'Prix du ticket en FCFA (0 si gratuit)', extra: 'Lieu précis', extraPh: 'Ex : Salle des fêtes, Godomey', desc: "Décris ton événement : ambiance, artistes, programme…", descPh: 'Ex : Ambiance, DJ, grillades, entrée avec ticket QR…' },
-  lieu: { title: 'Nom du lieu à louer', titlePh: 'Ex : Salle de fête climatisée à Calavi', price: 'Prix de location en FCFA', extra: 'Capacité (nombre de personnes)', extraPh: 'Ex : 200 personnes', desc: 'Décris le lieu : chaises, tables, sono, parking…', descPh: 'Ex : Clim, chaises et tables incluses, grand parking…' },
-  produit: { title: 'Nom du produit', titlePh: 'Ex : iPhone 12, 128 Go, bon état', price: 'Prix de vente en FCFA', extra: 'État du produit', extraPh: 'Ex : Neuf / Occasion bon état', desc: 'Décris le produit et la livraison', descPh: 'Ex : Batterie 90 %, livraison possible à Cotonou…' },
-  prestataire: { title: 'Ton métier / ton service', titlePh: 'Ex : DJ animateur pour mariages et anniversaires', price: 'Ton tarif à partir de (FCFA)', extra: 'Métier', extraPh: '', desc: 'Décris ta prestation : ce que tu fais, ton expérience, tes disponibilités', descPh: 'Ex : 5 ans d\'expérience, je me déplace avec mon matériel, disponible les week-ends…' }
+  evenement: { title: 'Nom de ton événement', titlePh: 'Ex : Soirée grillades à Calavi', price: 'Prix du ticket en FCFA (0 si gratuit)', desc: "Décris ton événement : ambiance, artistes, programme…", descPh: 'Ex : Ambiance, DJ, grillades, entrée avec ticket QR…' },
+  lieu: { title: 'Nom du lieu à louer', titlePh: 'Ex : Salle de fête climatisée à Calavi', price: 'Prix de location en FCFA (par jour)', desc: 'Décris le lieu et ses équipements', descPh: 'Ex : Clim, chaises et tables incluses, grand parking…' },
+  produit: { title: 'Nom du produit', titlePh: 'Ex : iPhone 12, 128 Go, bon état', price: 'Prix de vente en FCFA', desc: 'Décris le produit', descPh: 'Ex : Batterie 90 %, vendu avec chargeur…' },
+  prestataire: { title: 'Ton service en une phrase', titlePh: 'Ex : DJ animateur pour mariages et anniversaires', price: 'Ton tarif à partir de (FCFA)', desc: 'Décris ta prestation : ce que tu fais, ton expérience', descPh: 'Ex : 5 ans d\'expérience, je me déplace avec mon matériel…' }
 };
-const METIERS = ['DJ / Animation','Photographe / Vidéaste','Traiteur / Cuisine','Décoration','Maquillage / Coiffure','Mécanicien','Plombier','Électricien','Menuisier','Couturier / Tailleur','Graphiste / Design','Cours / Formation','Transport / Livraison','Autre métier'];
+const sel = (id, label, opts) => `<label>${label}</label><select id="${id}">${opts.map(o => `<option>${o}</option>`).join('')}</select>`;
+const inp = (id, label, ph, type) => `<label>${label}</label><input id="${id}" ${type ? `type="${type}"` : ''} placeholder="${ph || ''}">`;
+const RUBRIQUE_FIELDS = {
+  evenement: () => sel('f-kind', "Type d'événement", ['Concert / Spectacle','Soirée / Fête','Conférence','Formation / Atelier','Mariage / Cérémonie','Sport','Religieux','Autre événement'])
+    + inp('f-place', 'Lieu précis', 'Ex : Salle des fêtes, Godomey')
+    + inp('f-time', "Heure de début", 'Ex : 19h00')
+    + inp('f-capacity', 'Nombre de places / tickets disponibles', 'Ex : 300', 'number'),
+  lieu: () => sel('f-kind', 'Type de lieu', ['Salle de fête','Espace plein air / Jardin','Salle de conférence','Bureau / Local','Studio / Appartement','Terrain','Autre lieu'])
+    + inp('f-capacity', 'Capacité (nombre de personnes)', 'Ex : 200', 'number')
+    + inp('f-area', 'Quartier', 'Ex : Godomey, près du carrefour')
+    + sel('f-equip', 'Équipements inclus', ['Chaises et tables','Climatisation','Sono / Micro','Parking','Cuisine','Tout inclus','À préciser dans la description']),
+  produit: () => sel('f-kind', 'Catégorie du produit', ['Téléphone / Électronique','Mode / Vêtements','Maison / Meubles','Beauté','Alimentation','Véhicule','Autre produit'])
+    + sel('f-state', 'État du produit', ['Neuf','Occasion, très bon état','Occasion, bon état','À réparer'])
+    + inp('f-qty', 'Quantité disponible', 'Ex : 1', 'number')
+    + sel('f-delivery', 'Livraison', ['Retrait chez le vendeur','Livraison possible','Livraison gratuite dans la ville']),
+  prestataire: () => sel('f-kind', 'Ton métier', ['DJ / Animation','Photographe / Vidéaste','Traiteur / Cuisine','Décoration','Maquillage / Coiffure','Mécanicien','Plombier','Électricien','Menuisier','Couturier / Tailleur','Graphiste / Design','Cours / Formation','Transport / Livraison','Autre métier'])
+    + inp('f-zone', 'Zone où tu te déplaces', 'Ex : Cotonou et Calavi')
+    + inp('f-exp', "Années d'expérience", 'Ex : 5 ans')
+    + sel('f-dispo', 'Disponibilités', ['Tous les jours','Week-ends','Sur rendez-vous','En urgence aussi'])
+};
 function showPublish() {
   if (needLogin()) return;
-  app.innerHTML = `<h1>Publier une annonce</h1><p class="muted">Choisis la rubrique, les questions s'adaptent. Ton annonce apparaîtra après validation.</p><div class="card">
+  app.innerHTML = `<h1>Publier une annonce</h1><p class="muted">Chaque rubrique a ses propres champs. Ton annonce apparaîtra après validation.</p><div class="card">
     <label>Rubrique</label><select id="p-type" onchange="adaptPublish(this.value)">
       ${Object.keys(TYPE_LABEL).map(t => `<option value="${t}">${TYPE_ICON[t]} ${TYPE_LABEL[t]}</option>`).join('')}</select>
-    <div id="p-extra-wrap"></div>
     <label id="p-title-label">Titre</label><input id="p-title">
     <label>Photo</label><input id="p-photo" type="file" accept="image/*">
+    <div id="p-fields"></div>
     <label id="p-price-label">Prix en FCFA</label><input id="p-price" type="number" min="0" value="0">
     <label>Ville</label><select id="p-city">${cityOptions(ME.city)}</select>
     <div id="p-date-wrap"><label>Date de l'événement</label><input id="p-date" placeholder="Ex : Samedi 14 août 2027"></div>
-    <label id="p-desc-label">Description courte</label><textarea id="p-desc" rows="3"></textarea>
+    <label id="p-desc-label">Description</label><textarea id="p-desc" rows="3"></textarea>
     <button class="btn block" onclick="doPublish()">Publier</button></div>`;
   adaptPublish('evenement');
 }
@@ -183,14 +202,16 @@ function adaptPublish(type) {
   document.getElementById('p-desc-label').textContent = f.desc;
   document.getElementById('p-desc').placeholder = f.descPh;
   document.getElementById('p-date-wrap').style.display = type === 'evenement' ? 'block' : 'none';
-  document.getElementById('p-extra-wrap').innerHTML = type === 'prestataire'
-    ? `<label>${f.extra}</label><select id="p-extra">${METIERS.map(m => `<option>${m}</option>`).join('')}</select>`
-    : `<label>${f.extra}</label><input id="p-extra" placeholder="${f.extraPh}">`;
+  document.getElementById('p-fields').innerHTML = RUBRIQUE_FIELDS[type]();
+}
+function collectExtra() {
+  const labels = { 'f-kind':'', 'f-place':'Lieu : ', 'f-time':'Heure : ', 'f-capacity':'Places : ', 'f-area':'Quartier : ', 'f-equip':'Équipements : ', 'f-state':'État : ', 'f-qty':'Quantité : ', 'f-delivery':'', 'f-zone':'Zone : ', 'f-exp':'Expérience : ', 'f-dispo':'Dispo : ' };
+  return Object.keys(labels).map(id => { const el = document.getElementById(id); return el && el.value.trim() ? labels[id] + el.value.trim() : ''; }).filter(Boolean).join(' · ');
 }
 async function doPublish() {
   try {
     const photo = await readPhoto(document.getElementById('p-photo').files[0]);
-    const r = await post('/api/listings', { type: v('p-type'), title: v('p-title'), price: v('p-price'), city: v('p-city'), date: v('p-date'), extra: v('p-extra'), description: v('p-desc'), photo });
+    const r = await post('/api/listings', { type: v('p-type'), title: v('p-title'), price: v('p-price'), city: v('p-city'), date: v('p-date'), extra: collectExtra(), description: v('p-desc'), photo });
     toast(r.message); go('account');
   } catch (e) { toast(e.message); }
 }
