@@ -133,3 +133,6 @@ video.scanner{width:100%;border-radius:14px;background:#000}
 
 body.basic .card img,body.basic .bubble img,body.basic .post-photo,body.basic .avatar img,body.basic video{display:none!important}
 #basic-bar{position:fixed;left:0;right:0;bottom:64px;z-index:35;background:#fef3c7;color:#92400e;text-align:center;font-size:12px;font-weight:600;padding:5px 10px}
+
+.tag-picker{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.tag-chip{background:#f5f0ff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;display:flex;gap:6px;align-items:center}
