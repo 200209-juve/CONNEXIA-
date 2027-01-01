@@ -41,12 +41,18 @@ async function loadState() {
     console.log('Base locale fichier :', DATA_FILE);
   }
 }
-let saveTimer = null;
+let pendingSave = null;
 async function saveState() {
   if (pgPool) { await pgPool.query('INSERT INTO connexia_state(id,data) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET data=$1', [JSON.stringify(state)]); }
   else fs.writeFileSync(DATA_FILE, JSON.stringify(state));
 }
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveState().catch(e => console.error('Sauvegarde:', e.message)), 50); }
+function save() { pendingSave = saveState().catch(e => console.error('Sauvegarde:', e.message)); return pendingSave; }
+/* Vercel (serverless) : relire l'état en base à chaque requête API pour ne jamais écraser les données des autres. */
+async function reloadState() {
+  if (!pgPool) return;
+  const r = await pgPool.query('SELECT data FROM connexia_state WHERE id=1');
+  if (r.rows.length) state = r.rows[0].data;
+}
 
 /* ---------- Sécurité ---------- */
 function hashPassword(pw) { const salt = crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 64).toString('hex'); }
@@ -423,7 +429,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname.startsWith('/api/')) { await reloadState(); ensureAdmin(); await api(req, res, url); if (pendingSave) await pendingSave; return; }
     let file = url.pathname === '/' ? '/index.html' : url.pathname;
     const full = path.normalize(path.join(PUBLIC, file));
     if (!full.startsWith(PUBLIC) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
@@ -434,4 +440,6 @@ const server = http.createServer(async (req, res) => {
     res.end(fs.readFileSync(full));
   } catch (e) { console.error(e); json(res, 500, { error: 'Erreur du serveur, réessaie.' }); }
 });
-loadState().then(() => { ensureAdmin(); server.listen(PORT, () => console.log('CONNEXIA en ligne sur le port', PORT)); });
+const ready = loadState().then(() => ensureAdmin());
+if (!process.env.VERCEL) ready.then(() => server.listen(PORT, () => console.log('CONNEXIA en ligne sur le port', PORT)));
+module.exports = async (req, res) => { await ready; server.emit('request', req, res); };
