@@ -426,7 +426,7 @@ async function api(req, res, url) {
         listings: state.listings.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100),
         users: state.users.map(u => ({ ...publicUser(u), phone: u.phone, createdAt: u.createdAt })),
         tickets: state.tickets.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100),
-        totals: { users: state.users.length, listings: state.listings.length, tickets: state.tickets.length, commission: state.tickets.filter(t => ['paid', 'test_paid'].includes(t.status)).reduce((s, t) => s + t.commission, 0) }
+        totals: (() => { const paid = state.tickets.filter(t => ['paid', 'test_paid'].includes(t.status)); return { users: state.users.length, listings: state.listings.length, tickets: state.tickets.length, sales: paid.reduce((s, t) => s + t.price, 0), commission: paid.reduce((s, t) => s + t.commission, 0), organizerDue: paid.reduce((s, t) => s + t.organizerAmount, 0), paidTickets: paid.length }; })()
       });
     }
     if (p === '/api/admin/listings/decide' && req.method === 'POST') {
