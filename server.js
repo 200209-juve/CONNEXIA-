@@ -202,6 +202,14 @@ async function api(req, res, url) {
     if (body.photo !== undefined) me.photo = photo || '';
     save(); return json(res, 200, { user: publicUser(me) });
   }
+  if (p === '/api/profile/password' && req.method === 'POST') {
+    if (need()) return;
+    const current = String(body.current || ''), next = String(body.next || '');
+    if (!checkPassword(current, me.password)) return json(res, 403, { error: 'Mot de passe actuel incorrect.' });
+    if (next.length < 6) return json(res, 400, { error: 'Nouveau mot de passe : 6 caractères minimum.' });
+    me.password = hashPassword(next); save();
+    return json(res, 200, { ok: true });
+  }
   if (p === '/api/users') {
     const q = clean(url.searchParams.get('q'), 60).toLowerCase();
     const list = state.users.filter(u => !q || (u.firstName + ' ' + u.lastName).toLowerCase().includes(q)).slice(0, 50).map(publicUser);
