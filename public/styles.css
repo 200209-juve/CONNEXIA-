@@ -120,3 +120,11 @@ video.scanner{width:100%;border-radius:14px;background:#000}
 .sheet button{display:block;width:100%;text-align:left;background:none;border:0;padding:15px 22px;font-size:16px;cursor:pointer;color:var(--ink)}
 .sheet button.danger{color:var(--red,#dc2626)}
 .sheet-title{padding:14px 22px;font-weight:700;color:var(--muted)}
+
+.call-btn{margin-left:auto;background:#f5f0ff}
+.call-overlay{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#3b0764,#6d28d9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.call-name{font-size:30px;font-weight:800}
+.call-status{font-size:17px;opacity:.85}
+.call-actions{display:flex;gap:16px;margin-top:26px}
+.call-accept{background:#22c55e;color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;cursor:pointer}
+.call-end{background:#dc2626;color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;cursor:pointer}
