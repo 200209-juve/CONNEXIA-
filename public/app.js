@@ -7,11 +7,17 @@ const TYPE_ICON = { evenement: ICON.calendar, lieu: ICON.pin, produit: ICON.bag,
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => (n || 0).toLocaleString('fr-FR') + ' FCFA';
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
+let loadCount = 0;
+function loadBar(on) { let b = document.getElementById('loadbar'); if (!b) { b = document.createElement('div'); b.id = 'loadbar'; document.body.appendChild(b); }
+  if (on) { loadCount++; b.classList.add('on'); } else { loadCount = Math.max(0, loadCount - 1); if (!loadCount) { b.classList.add('done'); setTimeout(() => b.classList.remove('on','done'), 350); } } }
 async function api(path, opts) {
-  const r = await fetch(path, { headers: { 'Content-Type': 'application/json', 'x-admin-unlock': localStorage.getItem('connexia_admin_token') || '' }, ...opts });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || 'Erreur, réessaie.');
-  return data;
+  loadBar(true);
+  try {
+    const r = await fetch(path, { headers: { 'Content-Type': 'application/json', 'x-admin-unlock': localStorage.getItem('connexia_admin_token') || '' }, ...opts });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Erreur, réessaie.');
+    return data;
+  } finally { loadBar(false); }
 }
 const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body || {}) });
 function needLogin() { if (ME) return false; toast('Crée ton compte ou connecte-toi d\'abord.'); showAuth('register'); return true; }
@@ -474,7 +480,7 @@ async function sendFile(input) {
   } catch (e) { toast(e.message); }
 }
 async function sendPhoto(input) { try { const photo = await readPhoto(input.files[0]); await post('/api/messages/' + chatWith, { photo }); openChat(chatWith); } catch (e) { toast(e.message); } }
-let recLocked = false, recStartY = 0, recCancelled = false, recTimer = null, recSeconds = 0, recPaused = false, recAnim = null;
+let recLocked = false, recStartY = 0, recCancelled = false, recTimer = null, recSeconds = 0, recPaused = false, recAnim = null, recDownAt = 0, recStopPending = false;
 function showRecPanel(show) { const p = document.getElementById('rec-panel'); if (p) p.hidden = !show; const h = document.getElementById('rec-hint'); if (h && show) h.hidden = true;
   if (show) { const w = document.getElementById('rec-wave'); if (w) w.innerHTML = ''; const t = document.getElementById('rec-time'); if (t) t.textContent = '0:00'; const b = document.getElementById('rec-pause'); if (b) b.innerHTML = '❚❚&nbsp; Pause'; } }
 function pauseRecord() { if (!recorder) return; const b = document.getElementById('rec-pause');
@@ -502,6 +508,7 @@ async function startRecord() {
       reader.readAsDataURL(blob);
     };
     recorder.start(250);
+    if (recStopPending) { recStopPending = false; setTimeout(() => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); }, 400); }
     recSeconds = 0; recPaused = false;
     clearInterval(recTimer);
     recTimer = setInterval(() => { if (!recPaused) { recSeconds++; const t = document.getElementById('rec-time'); if (t) t.textContent = fmtDur(recSeconds); } }, 1000);
@@ -519,11 +526,15 @@ async function startRecord() {
 }
 function bindMic() {
   const btn = document.getElementById('mic-btn'); if (!btn) return;
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); recLocked = false; recCancelled = false; recStartY = e.clientY; btn.setPointerCapture(e.pointerId); startRecord(); });
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); recLocked = false; recCancelled = false; recStopPending = false; recStartY = e.clientY; recDownAt = Date.now(); try { btn.setPointerCapture(e.pointerId); } catch (err) {} startRecord(); });
   btn.addEventListener('pointermove', e => { if (!recorder || recorder.state !== 'recording') return;
-    if (recStartY - e.clientY > 70 && !recLocked) { recLocked = true; showRecPanel(true); const hint = document.getElementById('rec-hint'); if (hint) hint.textContent = 'Verrouillé : touche le micro pour envoyer'; toast('Vocal verrouillé, parle tranquillement.'); } });
-  btn.addEventListener('pointerup', () => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); else if (recLocked) { recLocked = false; if (recorder && recorder.state === 'recording') recorder.stop(); } });
-  btn.addEventListener('pointercancel', () => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); });
+    if (recStartY - e.clientY > 60 && !recLocked) { recLocked = true; showRecPanel(true); } });
+  const release = () => { const quick = Date.now() - recDownAt < 350;
+    if (quick && !recLocked) { recLocked = true; showRecPanel(true); return; }
+    if (recLocked) return;
+    if (recorder && recorder.state === 'recording') recorder.stop(); else recStopPending = true; };
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
 }
 
 /* Tickets + scanner */
