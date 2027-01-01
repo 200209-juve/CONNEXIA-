@@ -76,7 +76,7 @@ function listingCard(l) {
     ${l.photo ? `<img class="cover" src="${l.photo}" alt="">` : ''}
     <span class="badge">${TYPE_ICON[l.type]} ${TYPE_LABEL[l.type]}</span>
     <h3>${esc(l.title)}</h3>
-    <p class="muted small">📍 ${esc(l.city)}${l.date ? ' · 📅 ' + esc(l.date) : ''}</p>
+    <p class="muted small">📍 ${esc(l.city)}${l.date ? ' · 📅 ' + esc(l.date) : ''}${l.extra ? ' · ' + esc(l.extra) : ''}</p>
     <p class="price">${l.price ? money(l.price) : 'Gratuit'}</p></article>`;
 }
 async function showSearch(type, q) {
@@ -98,7 +98,7 @@ async function showListing(id) {
   app.innerHTML = `<button class="btn ghost small-btn" onclick="go('search')">← Retour</button>
     <article class="card">${l.photo ? `<img class="cover" style="width:100%;border-radius:12px" src="${l.photo}" alt="">` : ''}
     <span class="badge">${TYPE_ICON[l.type]} ${TYPE_LABEL[l.type]}</span><h1>${esc(l.title)}</h1>
-    <p class="muted">📍 ${esc(l.city)}${l.date ? ' · 📅 ' + esc(l.date) : ''}${l.ownerName ? ' · par ' + esc(l.ownerName) : ''}</p>
+    <p class="muted">📍 ${esc(l.city)}${l.date ? ' · 📅 ' + esc(l.date) : ''}${l.extra ? ' · ' + esc(l.extra) : ''}${l.ownerName ? ' · par ' + esc(l.ownerName) : ''}</p>
     <p>${esc(l.description)}</p><p class="price">${l.price ? money(l.price) : 'Gratuit'}</p>
     ${l.type === 'evenement' ? `<label>Nombre de tickets</label><input type="number" id="qty" value="1" min="1" max="10">
       <button class="btn block" onclick="buyTicket('${l.id}')">🎟️ Acheter un ticket</button>
@@ -153,23 +153,44 @@ const v = id => document.getElementById(id).value.trim();
 async function doLogout() { await post('/api/logout'); ME = null; renderTop(); go('home'); }
 
 /* Publier */
+const PUBLISH_FIELDS = {
+  evenement: { title: 'Nom de ton événement', titlePh: 'Ex : Soirée grillades à Calavi', price: 'Prix du ticket en FCFA (0 si gratuit)', extra: 'Lieu précis', extraPh: 'Ex : Salle des fêtes, Godomey', desc: "Décris ton événement : ambiance, artistes, programme…", descPh: 'Ex : Ambiance, DJ, grillades, entrée avec ticket QR…' },
+  lieu: { title: 'Nom du lieu à louer', titlePh: 'Ex : Salle de fête climatisée à Calavi', price: 'Prix de location en FCFA', extra: 'Capacité (nombre de personnes)', extraPh: 'Ex : 200 personnes', desc: 'Décris le lieu : chaises, tables, sono, parking…', descPh: 'Ex : Clim, chaises et tables incluses, grand parking…' },
+  produit: { title: 'Nom du produit', titlePh: 'Ex : iPhone 12, 128 Go, bon état', price: 'Prix de vente en FCFA', extra: 'État du produit', extraPh: 'Ex : Neuf / Occasion bon état', desc: 'Décris le produit et la livraison', descPh: 'Ex : Batterie 90 %, livraison possible à Cotonou…' },
+  prestataire: { title: 'Ton métier / ton service', titlePh: 'Ex : DJ animateur pour mariages et anniversaires', price: 'Ton tarif à partir de (FCFA)', extra: 'Métier', extraPh: '', desc: 'Décris ta prestation : ce que tu fais, ton expérience, tes disponibilités', descPh: 'Ex : 5 ans d\'expérience, je me déplace avec mon matériel, disponible les week-ends…' }
+};
+const METIERS = ['DJ / Animation','Photographe / Vidéaste','Traiteur / Cuisine','Décoration','Maquillage / Coiffure','Mécanicien','Plombier','Électricien','Menuisier','Couturier / Tailleur','Graphiste / Design','Cours / Formation','Transport / Livraison','Autre métier'];
 function showPublish() {
   if (needLogin()) return;
-  app.innerHTML = `<h1>Publier une annonce</h1><p class="muted">Titre, photo, prix, ville — c'est tout. Ton annonce apparaîtra après validation.</p><div class="card">
-    <label>Rubrique</label><select id="p-type" onchange="document.getElementById('p-date-wrap').style.display=this.value==='evenement'?'block':'none'">
+  app.innerHTML = `<h1>Publier une annonce</h1><p class="muted">Choisis la rubrique, les questions s'adaptent. Ton annonce apparaîtra après validation.</p><div class="card">
+    <label>Rubrique</label><select id="p-type" onchange="adaptPublish(this.value)">
       ${Object.keys(TYPE_LABEL).map(t => `<option value="${t}">${TYPE_ICON[t]} ${TYPE_LABEL[t]}</option>`).join('')}</select>
-    <label>Titre</label><input id="p-title" placeholder="Ex : Soirée grillades à Calavi">
-    <label>Photo</label><input id="p-photo" type="file" accept="image/*" capture="environment">
-    <label>Prix en FCFA (0 si gratuit)</label><input id="p-price" type="number" min="0" value="0">
+    <div id="p-extra-wrap"></div>
+    <label id="p-title-label">Titre</label><input id="p-title">
+    <label>Photo</label><input id="p-photo" type="file" accept="image/*">
+    <label id="p-price-label">Prix en FCFA</label><input id="p-price" type="number" min="0" value="0">
     <label>Ville</label><select id="p-city">${cityOptions(ME.city)}</select>
     <div id="p-date-wrap"><label>Date de l'événement</label><input id="p-date" placeholder="Ex : Samedi 14 août 2027"></div>
-    <label>Description courte</label><textarea id="p-desc" rows="3"></textarea>
+    <label id="p-desc-label">Description courte</label><textarea id="p-desc" rows="3"></textarea>
     <button class="btn block" onclick="doPublish()">Publier</button></div>`;
+  adaptPublish('evenement');
+}
+function adaptPublish(type) {
+  const f = PUBLISH_FIELDS[type];
+  document.getElementById('p-title-label').textContent = f.title;
+  document.getElementById('p-title').placeholder = f.titlePh;
+  document.getElementById('p-price-label').textContent = f.price;
+  document.getElementById('p-desc-label').textContent = f.desc;
+  document.getElementById('p-desc').placeholder = f.descPh;
+  document.getElementById('p-date-wrap').style.display = type === 'evenement' ? 'block' : 'none';
+  document.getElementById('p-extra-wrap').innerHTML = type === 'prestataire'
+    ? `<label>${f.extra}</label><select id="p-extra">${METIERS.map(m => `<option>${m}</option>`).join('')}</select>`
+    : `<label>${f.extra}</label><input id="p-extra" placeholder="${f.extraPh}">`;
 }
 async function doPublish() {
   try {
     const photo = await readPhoto(document.getElementById('p-photo').files[0]);
-    const r = await post('/api/listings', { type: v('p-type'), title: v('p-title'), price: v('p-price'), city: v('p-city'), date: v('p-date'), description: v('p-desc'), photo });
+    const r = await post('/api/listings', { type: v('p-type'), title: v('p-title'), price: v('p-price'), city: v('p-city'), date: v('p-date'), extra: v('p-extra'), description: v('p-desc'), photo });
     toast(r.message); go('account');
   } catch (e) { toast(e.message); }
 }
