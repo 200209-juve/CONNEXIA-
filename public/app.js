@@ -100,6 +100,7 @@ async function showListing(id) {
     <span class="badge">${TYPE_ICON[l.type]} ${TYPE_LABEL[l.type]}</span><h1>${esc(l.title)}</h1>
     <p class="muted">📍 ${esc(l.city)}${l.date ? ' · 📅 ' + esc(l.date) : ''}${l.extra ? ' · ' + esc(l.extra) : ''}${l.ownerName ? ' · par ' + esc(l.ownerName) : ''}</p>
     <p>${esc(l.description)}</p><p class="price">${l.price ? money(l.price) : 'Gratuit'}</p>
+    <a class="btn ghost block" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(l.title + ' — ' + (l.price ? money(l.price) : 'Gratuit') + ' · ' + l.city + (l.date ? ' · ' + l.date : '') + '\nVoir sur CONNEXIA : https://connexia229.vercel.app')}">📲 Partager sur WhatsApp / en statut</a>
     ${l.type === 'evenement' ? `<label>Nombre de tickets</label><input type="number" id="qty" value="1" min="1" max="10">
       <button class="btn block" onclick="buyTicket('${l.id}')">🎟️ Acheter un ticket</button>
       <p class="muted small center">${FEDAPAY ? 'Paiement Mobile Money via FedaPay.' : 'Mode test : paiement simulé, aucun argent prélevé. Le vrai paiement Mobile Money arrive bientôt.'}</p>`
