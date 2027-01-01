@@ -219,7 +219,7 @@ async function doPublish() {
 /* Communauté */
 async function showCommunity() {
   const { posts } = await api('/api/posts');
-  app.innerHTML = `<h1>Communauté</h1>
+  app.innerHTML = `<h1>Communauté</h1><div class="card center"><h3>📲 Invite tes amis sur CONNEXIA</h3><p class="muted">Plus on est nombreux, plus ça vit : discutez, publiez, rencontrez-vous dans la vraie vie.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Rejoins-moi sur CONNEXIA 🇧🇯 Là où ta ville se rencontre : événements, lieux, produits et prestataires près de chez toi. https://connexia229.vercel.app')}">Inviter sur WhatsApp</a></div>
     ${ME ? `<div class="card"><label>Quoi de neuf, ${esc(ME.firstName)} ?</label><textarea id="post-text" rows="2" placeholder="Écris ta publication…"></textarea>
       <label>Photo (galerie ou appareil photo)</label><input id="post-photo" type="file" accept="image/*">
       <button class="btn block" onclick="doPost()">Publier</button></div>`
