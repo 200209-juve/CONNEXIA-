@@ -338,9 +338,11 @@ async function api(req, res, url) {
     const text = clean(body.text, 1000);
     const photo = validDataUrl(body.photo, ['image/']);
     const audio = validDataUrl(body.audio, ['audio/']);
-    if (photo === null || audio === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd.' });
-    if (!text && !photo && !audio) return json(res, 400, { error: 'Message vide.' });
-    const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', createdAt: Date.now() };
+    const file = validDataUrl(body.file, ['application/pdf', 'application/msword', 'application/vnd', 'text/plain']);
+    const fileName = clean(body.fileName, 80);
+    if (photo === null || audio === null || file === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd (2 Mo maximum).' });
+    if (!text && !photo && !audio && !file) return json(res, 400, { error: 'Message vide.' });
+    const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', file: file || '', fileName: file ? fileName : '', createdAt: Date.now() };
     state.messages.push(msg); notify(other, me.firstName + ' ' + me.lastName + ' t\'a envoyé un message.', 'message'); save();
     return json(res, 201, { message: msg });
   }

@@ -376,15 +376,24 @@ async function openChat(userId) {
   const { messages, user } = await api('/api/messages/' + userId);
   app.innerHTML = `<button class="btn ghost small-btn" onclick="showConversations()">← Messages</button>
     <div class="row" style="margin-top:12px">${avatar(user)}<h2 style="margin:0">${esc(user.firstName)} ${esc(user.lastName)}</h2></div>
-    <div class="chat">${messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}</div>`).join('') || '<p class="muted center">Dis bonjour </p>'}</div>
+    <div class="chat">${messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}</div>`).join('') || '<p class="muted center">Dis bonjour </p>'}</div>
     <div class="composer">
       <label class="icon-btn" style="display:flex;align-items:center;justify-content:center" title="Photo">${ICON.camera}<input type="file" accept="image/*" capture="environment" hidden onchange="sendPhoto(this)"></label>
+      <label class="icon-btn" style="display:flex;align-items:center;justify-content:center" title="Fichier PDF ou document">Fichier<input type="file" accept=".pdf,.doc,.docx,.txt" hidden onchange="sendFile(this)"></label>
       <input type="text" id="msg-text" placeholder="Écris ton message…" onkeydown="if(event.key==='Enter')sendText()">
       <button class="icon-btn" id="mic-btn" onclick="toggleRecord()" title="Message vocal">Vocal</button>
       <button class="btn" onclick="sendText()">Envoyer</button></div>`;
   window.scrollTo(0, document.body.scrollHeight);
 }
 async function sendText() { const text = v('msg-text'); if (!text) return; await post('/api/messages/' + chatWith, { text }); openChat(chatWith); }
+async function sendFile(input) {
+  const f = input.files[0]; if (!f) return;
+  if (f.size > 1800000) { toast('Fichier trop lourd, 2 Mo maximum.'); return; }
+  try {
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    await post('/api/messages/' + chatWith, { file: data, fileName: f.name }); openChat(chatWith);
+  } catch (e) { toast(e.message); }
+}
 async function sendPhoto(input) { try { const photo = await readPhoto(input.files[0]); await post('/api/messages/' + chatWith, { photo }); openChat(chatWith); } catch (e) { toast(e.message); } }
 async function toggleRecord() {
   const btn = document.getElementById('mic-btn');
