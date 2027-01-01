@@ -394,7 +394,10 @@ async function showAdmin() {
   }
   const d = await api('/api/admin/overview');
   app.innerHTML = `<h1>🛡️ Admin</h1>
-    <div class="card"><p><strong>${d.totals.users}</strong> utilisateurs · <strong>${d.totals.listings}</strong> annonces · <strong>${d.totals.tickets}</strong> tickets · Commission totale : <strong>${money(d.totals.commission)}</strong></p></div>
+    <div class="card center" style="background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff"><div class="small">💰 Argent des ventes de tickets</div><div style="font-size:34px;font-weight:800">${money(d.totals.sales || 0)}</div><div class="small">${d.totals.paidTickets || 0} ticket(s) payé(s)</div></div>
+    <div class="grid"><div class="card center"><div class="muted small">Ta commission CONNEXIA (10 %)</div><div style="font-size:22px;font-weight:800;color:#ea580c">${money(d.totals.commission)}</div></div>
+    <div class="card center"><div class="muted small">À reverser aux organisateurs (90 %)</div><div style="font-size:22px;font-weight:800">${money(d.totals.organizerDue || 0)}</div></div></div>
+    <div class="card"><p><strong>${d.totals.users}</strong> utilisateurs · <strong>${d.totals.listings}</strong> annonces · <strong>${d.totals.tickets}</strong> tickets</p><p class="muted small">Paiement Mobile Money réel bientôt, dès que FedaPay valide le compte.</p></div>
     <h2>Annonces en attente (${d.pending.length})</h2>
     ${d.pending.length ? d.pending.map(l => `<div class="card"><h3>${esc(l.title)}</h3><p class="muted small">${TYPE_LABEL[l.type]} · ${esc(l.city)} · ${money(l.price)} · par ${esc(l.ownerName || '')}</p><p>${esc(l.description)}</p>
       <div class="actions"><button onclick="decide('${l.id}',true)">✅ Valider</button><button onclick="decide('${l.id}',false)">⛔ Refuser</button></div></div>`).join('') : '<p class="muted">Rien en attente. 🎉</p>'}
