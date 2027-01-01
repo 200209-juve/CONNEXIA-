@@ -219,13 +219,19 @@ async function showAccount() {
     <button class="menu-entry" onclick="doLogout()"><span>🚪</span>Se déconnecter</button>`;
 }
 function showProfileEdit() {
-  app.innerHTML = `<h1>Mon profil</h1><div class="card center">${avatar(ME, 'big')}</div><div class="card">
+  app.innerHTML = `<h1>Mon profil</h1><div class="card center"><div id="profile-photo-preview" onclick="document.getElementById('e-photo').click()" style="cursor:pointer" title="Toucher pour changer la photo">${avatar(ME, 'big')}</div><p class="muted small">👆 Touche ta photo pour la changer</p><button class="btn ghost" onclick="document.getElementById('e-photo').click()">📷 Choisir une photo (galerie ou appareil)</button></div><div class="card">
     <label>Prénom</label><input id="e-first" value="${esc(ME.firstName)}">
     <label>Nom</label><input id="e-last" value="${esc(ME.lastName)}">
     <label>Bio</label><input id="e-bio" value="${esc(ME.bio || '')}" maxlength="160" placeholder="Dis qui tu es en une phrase">
     <label>Ville</label><select id="e-city">${cityOptions(ME.city)}</select>
-    <label>Nouvelle photo de profil</label><input id="e-photo" type="file" accept="image/*">
+    <input id="e-photo" type="file" accept="image/*" style="display:none" onchange="previewProfilePhoto(this)">
     <button class="btn block" onclick="doProfile()">Enregistrer</button></div>`;
+}
+async function previewProfilePhoto(input) {
+  const file = input.files[0]; if (!file) return;
+  const data = await readPhoto(file);
+  document.getElementById('profile-photo-preview').innerHTML = `<img class="avatar big" src="${data}" alt="">`;
+  toast('Nouvelle photo prête, touche Enregistrer ✅');
 }
 async function doProfile() {
   try {
