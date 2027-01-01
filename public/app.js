@@ -227,7 +227,7 @@ async function showAccount() {
   const fr = await api('/api/friends').catch(() => ({ count: 0, incoming: [] }));
   const scanner = await api('/api/my/scanner').catch(() => ({ enabled: false, listings: [] }));
   app.innerHTML = `<div class="card center">${avatar(ME, 'big')}<h1>${esc(ME.firstName)} ${esc(ME.lastName)}${ME.isAdmin ? ' <span class="badge">Admin</span>' : ''}</h1>
-    <p class="muted">📍 ${esc(ME.city)}${ME.bio ? ' · ' + esc(ME.bio) : ''}</p><p><strong>${fr.count}</strong> ami(s)</p></div>
+    <p class="muted">📍 ${esc(ME.city)}${ME.bio ? ' · ' + esc(ME.bio) : ''}</p><p><strong>${fr.count}</strong> ami(s)</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Rejoins-moi sur CONNEXIA 🇧🇯 Là où ta ville se rencontre : événements, lieux, produits et prestataires près de chez toi. https://connexia229.vercel.app')}">📲 Inviter mes amis sur WhatsApp</a></div>
     ${fr.incoming.length ? `<div class="card"><h3>🤝 Invitations reçues (${fr.incoming.length})</h3>${fr.incoming.map(r => `<div class="row">${avatar(r.from)}<div class="grow"><strong>${esc(r.from.firstName)} ${esc(r.from.lastName)}</strong></div><button class="btn small-btn" onclick="respondFriend('${r.id}',true)">Accepter</button><button class="btn ghost small-btn" onclick="respondFriend('${r.id}',false)">Refuser</button></div>`).join('')}</div>` : ''}
     <button class="menu-entry" onclick="showProfileEdit()"><span>👤</span>Mon profil (photo, bio)</button>
     <button class="menu-entry" onclick="showMyListings()"><span>📢</span>Mes annonces</button>
