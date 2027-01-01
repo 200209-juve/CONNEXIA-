@@ -441,7 +441,7 @@ function playVoice(btn) { const a = btn.parentElement.querySelector('audio'); if
 function voiceProgress(a) { const w = a.parentElement.querySelector('.voice-wave'); const t = a.parentElement.querySelector('.voice-time'); if (t) t.textContent = fmtDur(a.currentTime); if (w && a.duration) { const n = Math.floor(a.currentTime / a.duration * w.children.length); [...w.children].forEach((b, i) => b.classList.toggle('played', i <= n)); } }
 function ticks(m) { if (m.fromId !== ME.id) return ''; if (m.status === 'read') return '<span class="ticks read">✓✓</span>'; if (m.status === 'delivered') return '<span class="ticks">✓✓</span>'; return '<span class="ticks">✓</span>'; }
 function chatHtml(messages) { let lastDay = ''; return messages.map(m => { const day = dayLabel(m.createdAt); const sep = day !== lastDay ? `<div class="day-sep">${day}</div>` : ''; lastDay = day;
-  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}" data-mid="${m.id}">${m.deleted ? '<em class="muted">Ce message a été supprimé</em>' : `${m.forwarded ? '<div class="fwd">Transféré</div>' : ''}${m.replyTo ? `<div class="quote">${esc(m.replyTo.text)}</div>` : ''}${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}${m.edited ? '<span class="edited">modifié</span>' : ''}`}<button class="msg-menu-btn" onclick="msgMenu('${m.id}')" aria-label="Options du message">⌄</button><span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
+  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}" data-mid="${m.id}">${m.deleted ? '<em class="muted">Ce message a été supprimé</em>' : `${m.forwarded ? '<div class="fwd">Transféré</div>' : ''}${m.replyTo ? `<div class="quote">${esc(m.replyTo.text)}</div>` : ''}${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}${m.edited ? '<span class="edited">modifié</span>' : ''}`}<button class="msg-menu-btn" onclick="msgMenu('${m.id}')" aria-label="Options du message">⋮</button><span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
 let chatMessages = [], replyToMsg = null;
 function msgMenu(mid) { const m = chatMessages.find(x => x.id === mid); if (!m || m.deleted) return;
   const mine = m.fromId === ME.id; const canEdit = mine && m.text && Date.now() - m.createdAt < 15*60*1000;
@@ -453,7 +453,7 @@ function msgMenu(mid) { const m = chatMessages.find(x => x.id === mid); if (!m |
     <button onclick="forwardMsg('${m.id}')">Transférer</button>
     ${m.text ? `<button onclick="shareMsg('${m.id}')">Partager</button>` : ''}
     ${canEdit ? `<button onclick="editMsg('${m.id}')">Modifier</button>` : ''}
-    ${mine ? `<button class="danger" onclick="deleteMsg('${m.id}')">Supprimer</button>` : ''}
+    <button class="danger" onclick="deleteMsg('${m.id}', ${mine})">Supprimer</button>
     <button onclick="closeSheet()">Annuler</button></div>`;
   sheet.onclick = closeSheet; document.body.appendChild(sheet); }
 function closeSheet() { const s = document.getElementById('msg-sheet'); if (s) s.remove(); }
@@ -467,8 +467,12 @@ async function shareMsg(mid) { closeSheet(); const m = chatMessages.find(x => x.
   else window.open('https://wa.me/?text=' + encodeURIComponent(m.text), '_blank'); }
 async function editMsg(mid) { closeSheet(); const m = chatMessages.find(x => x.id === mid); const text = prompt('Modifier ton message :', m.text); if (!text || text === m.text) return;
   try { await api('/api/messages/one/' + mid, { method: 'PATCH', body: JSON.stringify({ text }) }); openChat(chatWith); } catch (e) { toast(e.message); } }
-async function deleteMsg(mid) { closeSheet(); if (!confirm('Supprimer ce message pour tout le monde ?')) return;
-  try { await api('/api/messages/one/' + mid, { method: 'DELETE' }); openChat(chatWith); } catch (e) { toast(e.message); } }
+function deleteMsg(mid, mine) { const sheet = document.getElementById('msg-sheet'); if (!sheet) return;
+  sheet.querySelector('.sheet').innerHTML = '<div class="sheet-title">Supprimer ce message ?</div>' +
+    (mine ? `<button class="danger" onclick="doDelete('${mid}','all')">Supprimer pour tout le monde</button>` : '') +
+    `<button onclick="doDelete('${mid}','me')">Supprimer pour moi seul</button><button onclick="closeSheet()">Annuler</button>`; }
+async function doDelete(mid, scope) { closeSheet();
+  try { await api('/api/messages/one/' + mid, { method: 'DELETE', body: JSON.stringify({ scope }) }); openChat(chatWith); } catch (e) { toast(e.message); } }
 async function forwardMsg(mid) { const m = chatMessages.find(x => x.id === mid);
   try { const { conversations } = await api('/api/messages/conversations');
     const sheet = document.getElementById('msg-sheet'); if (!sheet) return;

@@ -400,7 +400,7 @@ async function api(req, res, url) {
     let changed = false;
     state.messages.forEach(m => { if (m.fromId === other && m.toId === me.id && !m.readAt) { m.readAt = Date.now(); changed = true; } });
     if (changed) save();
-    const msgs = state.messages.filter(m => (m.fromId === me.id && m.toId === other) || (m.fromId === other && m.toId === me.id)).slice(-200)
+    const msgs = state.messages.filter(m => ((m.fromId === me.id && m.toId === other) || (m.fromId === other && m.toId === me.id)) && !(m.deletedFor || []).includes(me.id)).slice(-200)
       .map(m => ({ ...m, status: m.readAt ? 'read' : ((otherUser && otherUser.lastSeenAt && otherUser.lastSeenAt >= m.createdAt) ? 'delivered' : 'sent') }));
     return json(res, 200, { messages: msgs, user: publicUser(otherUser), online: !!(otherUser && otherUser.lastSeenAt && Date.now() - otherUser.lastSeenAt < 90000) });
   }
@@ -428,8 +428,11 @@ async function api(req, res, url) {
     if (need()) return;
     const m = state.messages.find(x => x.id === msgOne[1]);
     if (!m) return json(res, 404, { error: 'Message introuvable.' });
-    if (m.fromId !== me.id) return json(res, 403, { error: 'Tu peux seulement modifier ou supprimer tes propres messages.' });
-    if (req.method === 'DELETE') { m.deleted = true; m.text = ''; m.photo = ''; m.audio = ''; m.file = ''; save(); return json(res, 200, { ok: true }); }
+    if (req.method === 'DELETE') {
+      if (body && body.scope === 'me') { m.deletedFor = m.deletedFor || []; if (!m.deletedFor.includes(me.id)) m.deletedFor.push(me.id); save(); return json(res, 200, { ok: true }); }
+      if (m.fromId !== me.id) return json(res, 403, { error: 'Tu peux seulement supprimer tes propres messages pour tout le monde.' });
+      m.deleted = true; m.text = ''; m.photo = ''; m.audio = ''; m.file = ''; save(); return json(res, 200, { ok: true }); }
+    if (m.fromId !== me.id) return json(res, 403, { error: 'Tu peux seulement modifier tes propres messages.' });
     if (!m.text || m.deleted) return json(res, 400, { error: 'Seuls les messages texte peuvent être modifiés.' });
     if (Date.now() - m.createdAt > 15 * 60 * 1000) return json(res, 400, { error: 'Trop tard : on peut modifier un message pendant 15 minutes seulement.' });
     const text = clean(body.text, 1000); if (!text) return json(res, 400, { error: 'Message vide.' });
