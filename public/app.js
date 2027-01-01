@@ -331,7 +331,7 @@ async function showCommunity() {
     ${statuses.map(st => `<div class="center" style="min-width:72px;cursor:pointer" onclick="viewStatus('${st.id}')">${st.photo ? `<img class="avatar big" style="border:3px solid #6d28d9" src="${st.photo}" alt="">` : `<div class="avatar big" style="margin:auto;border:3px solid #6d28d9;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6d28d9">${esc((st.author.firstName || '?')[0])}</div>`}<div class="small">${esc(st.author.firstName)}</div></div>`).join('') || '<p class="muted small">Aucun statut pour le moment.</p>'}
     </div><div id="status-view"></div></div><div class="card center"><h3>Invite tes amis sur CONNEXIA</h3><p class="muted">Plus on est nombreux, plus ça vit : discutez, publiez, rencontrez-vous dans la vraie vie.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Rejoins-moi sur CONNEXIA Là où ta ville se rencontre : événements, lieux, produits et prestataires près de chez toi. https://connexia229.vercel.app')}">Inviter sur WhatsApp</a></div>
     ${ME ? `<div class="card"><label>Quoi de neuf, ${esc(ME.firstName)} ?</label><textarea id="post-text" rows="2" placeholder="Écris ta publication…"></textarea>
-      <label>Photo (galerie ou appareil photo)</label><input id="post-photo" type="file" accept="image/*">
+      <label>Photo ou vidéo courte</label><input id="post-photo" type="file" accept="image/*,video/*">
       <button class="btn block" onclick="doPost()">Publier</button></div>`
       : `<div class="empty"><h3>Rejoins la communauté</h3><p class="muted">Crée ton compte pour publier, aimer et commenter.</p><button class="btn" onclick="showAuth('register')">Créer mon compte</button></div>`}
     <div id="feed">${posts.length ? posts.map(postHtml).join('') : `<div class="empty"><h3>Sois le premier à publier</h3><p class="muted">Le fil attend ta première publication.</p></div>`}</div>`;
@@ -339,14 +339,20 @@ async function showCommunity() {
 function postHtml(p) {
   const a = p.author || { firstName: 'Membre', lastName: '' };
   return `<article class="card"><div class="row">${avatar(a)}<div class="grow"><strong>${esc(a.firstName)} ${esc(a.lastName)}</strong><div class="muted small">${new Date(p.createdAt).toLocaleString('fr-FR')}</div></div></div>
-    ${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.photo ? `<img class="post-photo" src="${p.photo}" alt="">` : ''}
+    ${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.photo ? `<img class="post-photo" src="${p.photo}" alt="">` : ''}${p.video ? `<video class="post-photo" controls playsinline preload="metadata" src="${p.video}"></video>` : ''}
     <div class="actions"><button onclick="likePost('${p.id}')">${p.likedByMe ? '♥' : '♡'} ${p.likes.length}</button><button onclick="document.getElementById('c-${p.id}').focus()">${p.comments.length}</button></div>
     ${p.comments.map(c => `<div class="comment"><strong>${esc(c.authorName)}</strong> ${esc(c.text)}</div>`).join('')}
     ${ME ? `<div class="composer" style="margin-top:8px"><input type="text" id="c-${p.id}" placeholder="Ton commentaire…"><button class="btn small-btn" onclick="commentPost('${p.id}')">Envoyer</button></div>` : ''}
     </article>`;
 }
+async function readVideo(file) { if (!file) return ''; if (file.size > 6 * 1024 * 1024) throw new Error('Vidéo trop lourde : courte, 6 Mo maximum (environ 30 secondes).');
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
 async function doPost() {
-  try { const photo = await readPhoto(document.getElementById('post-photo').files[0]); await post('/api/posts', { text: v('post-text'), photo }); toast('Publication envoyée '); showCommunity(); }
+  try { const f = document.getElementById('post-photo').files[0];
+    const isVideo = f && f.type.startsWith('video/');
+    const photo = isVideo ? '' : await readPhoto(f);
+    const video = isVideo ? await readVideo(f) : '';
+    await post('/api/posts', { text: v('post-text'), photo, video }); toast('Publication envoyée'); showCommunity(); }
   catch (e) { toast(e.message); }
 }
 async function likePost(id) { if (needLogin()) return; await post(`/api/posts/${id}/like`); showCommunity(); }
@@ -442,7 +448,7 @@ function playVoice(btn) { const a = btn.parentElement.querySelector('audio'); if
 function voiceProgress(a) { const w = a.parentElement.querySelector('.voice-wave'); const t = a.parentElement.querySelector('.voice-time'); if (t) t.textContent = fmtDur(a.currentTime); if (w && a.duration) { const n = Math.floor(a.currentTime / a.duration * w.children.length); [...w.children].forEach((b, i) => b.classList.toggle('played', i <= n)); } }
 function ticks(m) { if (m.fromId !== ME.id) return ''; if (m.status === 'read') return '<span class="ticks read">✓✓</span>'; if (m.status === 'delivered') return '<span class="ticks">✓✓</span>'; return '<span class="ticks">✓</span>'; }
 function chatHtml(messages) { let lastDay = ''; return messages.map(m => { const day = dayLabel(m.createdAt); const sep = day !== lastDay ? `<div class="day-sep">${day}</div>` : ''; lastDay = day;
-  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}" data-mid="${m.id}">${m.deleted ? '<em class="muted">Ce message a été supprimé</em>' : `${m.forwarded ? '<div class="fwd">Transféré</div>' : ''}${m.replyTo ? `<div class="quote">${esc(m.replyTo.text)}</div>` : ''}${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}${m.edited ? '<span class="edited">modifié</span>' : ''}`}<button class="msg-menu-btn" onclick="msgMenu('${m.id}')" aria-label="Options du message">⋮</button><span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
+  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}" data-mid="${m.id}">${m.deleted ? '<em class="muted">Ce message a été supprimé</em>' : `${m.forwarded ? '<div class="fwd">Transféré</div>' : ''}${m.replyTo ? `<div class="quote">${esc(m.replyTo.text)}</div>` : ''}${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.video ? `<video controls playsinline preload="metadata" src="${m.video}" style="max-width:100%;border-radius:10px"></video>` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}${m.edited ? '<span class="edited">modifié</span>' : ''}`}<button class="msg-menu-btn" onclick="msgMenu('${m.id}')" aria-label="Options du message">⋮</button><span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
 let chatMessages = [], replyToMsg = null;
 function msgMenu(mid) { const m = chatMessages.find(x => x.id === mid); if (!m || m.deleted) return;
   const mine = m.fromId === ME.id; const canEdit = mine && m.text && Date.now() - m.createdAt < 15*60*1000;
@@ -492,7 +498,7 @@ async function openChat(userId) {
     <div class="chat" id="chat-box">${messages.length ? chatHtml(messages) : '<p class="muted center">Dis bonjour</p>'}</div>
     <div id="reply-bar" class="reply-bar" hidden><span></span><button onclick="cancelReply()" aria-label="Annuler la réponse">✕</button></div>
     <div class="chat-composer">
-      <label class="chat-icon" title="Photo">${ICON.camera}<input type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
+      <label class="chat-icon" title="Photo ou vidéo">${ICON.camera}<input type="file" accept="image/*,video/*" hidden onchange="sendPhoto(this)"></label>
       <label class="chat-icon" title="Fichier PDF ou document">${ICON.clip}<input type="file" accept=".pdf,.doc,.docx,.txt" hidden onchange="sendFile(this)"></label>
       <input type="text" id="msg-text" placeholder="Écris ton message…" onkeydown="if(event.key==='Enter')sendText()">
       <button class="chat-icon" id="mic-btn" title="Maintiens pour enregistrer un vocal">${ICON.mic}</button><div id="rec-hint" class="rec-hint" hidden>Glisse vers le haut pour verrouiller · relâche pour envoyer</div>
@@ -521,7 +527,7 @@ async function sendFile(input) {
     await post('/api/messages/' + chatWith, { file: data, fileName: f.name }); openChat(chatWith);
   } catch (e) { toast(e.message); }
 }
-async function sendPhoto(input) { try { const photo = await readPhoto(input.files[0]); await post('/api/messages/' + chatWith, { photo }); openChat(chatWith); } catch (e) { toast(e.message); } }
+async function sendPhoto(input) { try { const f = input.files[0]; if (f && f.type.startsWith('video/')) { const video = await readVideo(f); await post('/api/messages/' + chatWith, { video }); } else { const photo = await readPhoto(f); await post('/api/messages/' + chatWith, { photo }); } openChat(chatWith); } catch (e) { toast(e.message); } }
 let recLocked = false, recStartY = 0, recCancelled = false, recTimer = null, recSeconds = 0, recPaused = false, recAnim = null, recDownAt = 0, recStopPending = false;
 function showRecPanel(show) { const p = document.getElementById('rec-panel'); if (p) p.hidden = !show; const h = document.getElementById('rec-hint'); if (h && show) h.hidden = true;
   if (show) { const w = document.getElementById('rec-wave'); if (w) w.innerHTML = ''; const t = document.getElementById('rec-time'); if (t) t.textContent = '0:00'; const b = document.getElementById('rec-pause'); if (b) b.innerHTML = '❚❚&nbsp; Pause'; } }

@@ -13,7 +13,7 @@ let webpush = null; try { webpush = require('web-push'); } catch (e) {}
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
-const MAX_BODY = 4 * 1024 * 1024; // 4 Mo max par requête (photos compressées côté téléphone)
+const MAX_BODY = 12 * 1024 * 1024; // 4 Mo max par requête (photos compressées côté téléphone)
 const CITIES = ['Cotonou', 'Abomey-Calavi', 'Porto-Novo', 'Ouidah', 'Bohicon', 'Parakou'];
 const TYPES = ['evenement', 'lieu', 'produit', 'prestataire'];
 
@@ -63,9 +63,9 @@ function notify(userId, text, kind) { if (!userId) return; state.notifications =
 function ensureVapid() { if (!webpush) return null; if (!state.vapid) { state.vapid = webpush.generateVAPIDKeys(); } webpush.setVapidDetails('mailto:contact@connexia229.vercel.app', state.vapid.publicKey, state.vapid.privateKey); return state.vapid; }
 function sendPush(userId, text) { try { const v = ensureVapid(); if (!v) return; const subs = (state.pushSubs || {})[userId] || []; subs.forEach(sub => webpush.sendNotification(sub, JSON.stringify({ title: 'CONNEXIA', body: text })).catch(() => {})); } catch (e) {} }
 const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max || 200);
-function validDataUrl(v, kinds) {
+function validDataUrl(v, kinds, maxLen) {
   if (!v) return '';
-  if (typeof v !== 'string' || v.length > 2.5 * 1024 * 1024) return null;
+  if (typeof v !== 'string' || v.length > (maxLen || 2.5 * 1024 * 1024)) return null;
   const m = v.match(/^data:([a-z]+\/[a-z0-9.+-]+)(;[^,]*)?;base64,/i);
   if (!m || !kinds.some(k => m[1].startsWith(k))) return null;
   return v;
@@ -164,7 +164,7 @@ async function fedapayCreatePayment(ticket, buyer, baseUrl) {
 async function api(req, res, url) {
   const me = sessionUser(req);
   const need = () => { if (!me) { json(res, 401, { error: 'Connecte-toi d\'abord.' }); return true; } return false; };
-  const body = req.method === 'POST' ? await readBody(req).catch(e => { json(res, 400, { error: e.message === 'too_big' ? 'Fichier trop lourd (max ~2 Mo).' : 'Requête invalide.' }); return null; }) : {};
+  const body = ['POST','PATCH','DELETE'].includes(req.method) ? await readBody(req).catch(e => { json(res, 400, { error: e.message === 'too_big' ? 'Fichier trop lourd (max ~2 Mo).' : 'Requête invalide.' }); return null; }) : {};
   if (body === null) return;
   const p = url.pathname;
 
@@ -330,10 +330,10 @@ async function api(req, res, url) {
   }
   if (p === '/api/posts' && req.method === 'POST') {
     if (need()) return;
-    const text = clean(body.text, 1000), photo = validDataUrl(body.photo, ['image/']);
-    if (!text && !photo) return json(res, 400, { error: 'Écris quelque chose ou ajoute une photo.' });
-    if (photo === null) return json(res, 400, { error: 'Photo invalide ou trop lourde.' });
-    const post = { id: id(), authorId: me.id, text, photo: photo || '', likes: [], comments: [], createdAt: Date.now() };
+    const text = clean(body.text, 1000), photo = validDataUrl(body.photo, ['image/']), video = validDataUrl(body.video, ['video/'], 9 * 1024 * 1024);
+    if (!text && !photo && !video) return json(res, 400, { error: 'Écris quelque chose ou ajoute une photo ou une vidéo.' });
+    if (photo === null || video === null) return json(res, 400, { error: 'Photo ou vidéo invalide ou trop lourde (vidéo courte, 6 Mo maximum).' });
+    const post = { id: id(), authorId: me.id, text, photo: photo || '', video: video || '', likes: [], comments: [], createdAt: Date.now() };
     state.posts.push(post); save();
     return json(res, 201, { post });
   }
@@ -412,11 +412,12 @@ async function api(req, res, url) {
     const photo = validDataUrl(body.photo, ['image/']);
     const audio = validDataUrl(body.audio, ['audio/']);
     const file = validDataUrl(body.file, ['application/pdf', 'application/msword', 'application/vnd', 'text/plain']);
+    const video = validDataUrl(body.video, ['video/'], 9 * 1024 * 1024);
     const fileName = clean(body.fileName, 80);
-    if (photo === null || audio === null || file === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd (2 Mo maximum).' });
-    if (!text && !photo && !audio && !file) return json(res, 400, { error: 'Message vide.' });
+    if (photo === null || audio === null || file === null || video === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd (vidéo courte, 6 Mo maximum).' });
+    if (!text && !photo && !audio && !file && !video) return json(res, 400, { error: 'Message vide.' });
     const replySrc = body.replyTo ? state.messages.find(m => m.id === body.replyTo) : null;
-    const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', file: file || '', fileName: file ? fileName : '', createdAt: Date.now(),
+    const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', video: video || '', file: file || '', fileName: file ? fileName : '', createdAt: Date.now(),
       replyTo: replySrc ? { id: replySrc.id, text: replySrc.text || (replySrc.photo ? 'Photo' : replySrc.audio ? 'Vocal' : 'Fichier'), fromId: replySrc.fromId } : null,
       forwarded: !!body.forwarded };
     state.messages.push(msg); notify(other, me.firstName + ' ' + me.lastName + ' t\'a envoyé un message.', 'message'); save();
