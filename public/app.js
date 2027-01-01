@@ -35,7 +35,7 @@ const cityOptions = sel => CITIES.map(c => `<option ${c === sel ? 'selected' : '
 
 function renderTop() {
   document.getElementById('top-actions').innerHTML = ME
-    ? `<button class="btn top" style="position:relative" onclick="showNotifications()" aria-label="Notifications">${ICON.bell}<span id="notif-badge" style="display:none;position:absolute;top:-6px;right:-6px;background:#ea580c;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;line-height:20px;text-align:center"></span></button><button class="btn top" onclick="go('account')">${esc(ME.firstName)}</button>`
+    ? `<button class="btn top" style="position:relative;background:rgba(255,255,255,.18);color:#fff;padding:8px 12px" onclick="showNotifications()" aria-label="Notifications">${ICON.bell}<span id="notif-badge" style="display:none;position:absolute;top:-6px;right:-6px;background:#ea580c;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;line-height:20px;text-align:center"></span></button><button class="btn top" onclick="go('account')">${esc(ME.firstName)}</button>`
     : `<button class="btn top" onclick="showAuth('login')">Se connecter</button><button class="btn top" onclick="showAuth('register')">Créer un compte</button>`;
   document.querySelectorAll('#bottomnav button').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
   if (ME) refreshNotifications();
@@ -140,7 +140,12 @@ async function showSearch(type, q) {
 async function runSearch() {
   const type = document.getElementById('f-type').value, city = document.getElementById('f-city').value, q = document.getElementById('q').value;
   const { listings } = await api(`/api/listings?type=${encodeURIComponent(type)}&city=${encodeURIComponent(city)}&q=${encodeURIComponent(q)}`);
-  document.getElementById('results').innerHTML = listings.length ? listings.map(listingCard).join('') : emptyHtml(type);
+  if (listings.length) { document.getElementById('results').innerHTML = listings.map(listingCard).join(''); return; }
+  const all = (await api('/api/listings')).listings;
+  document.getElementById('results').innerHTML = `<div class="empty"><h3>Aucun résultat pour cette recherche</h3>
+    <p class="muted">Essaie une autre ville ou une autre rubrique, ou publie la première annonce ici.</p>
+    <div class="actions" style="justify-content:center"><button class="btn ghost" onclick="showSearch()">Tout afficher</button><button class="btn" onclick="go('publish')">Publier</button></div></div>`
+    + (all.length ? '<h2>En attendant, regarde ce qui est déjà sur CONNEXIA</h2>' + all.map(listingCard).join('') : '');
 }
 async function showListing(id) {
   const { listing: l } = await api('/api/listings/' + id);
