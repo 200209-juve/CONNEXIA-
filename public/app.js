@@ -575,7 +575,16 @@ async function showAdmin() {
 async function decide(listingId, approve) { await post('/api/admin/listings/decide', { listingId, approve }); toast(approve ? 'Annonce validée ' : 'Annonce refusée'); showAdmin(); }
 
 /* Installation PWA */
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; showInstallBanner(); });
+function showInstallBanner() {
+  if (window.matchMedia('(display-mode: standalone)').matches || sessionStorage.getItem('connexia_install_closed')) return;
+  if (document.getElementById('install-banner')) return;
+  const b = document.createElement('div'); b.id = 'install-banner';
+  b.innerHTML = '<div class="grow"><strong>Installe CONNEXIA</strong><div class="small">Sur ton écran d\'accueil, comme une vraie application.</div></div><button onclick="installApp()">Installer</button><button class="banner-close" onclick="closeInstallBanner()" aria-label="Fermer">×</button>';
+  document.body.appendChild(b);
+}
+function closeInstallBanner() { sessionStorage.setItem('connexia_install_closed','1'); const b=document.getElementById('install-banner'); if(b)b.remove(); }
+setTimeout(showInstallBanner, 1200);
 async function installApp() {
   if (deferredInstall) { deferredInstall.prompt(); return; }
   toast('Sur Android/Chrome : menu ⋮ puis « Installer l\'application ». Sur iPhone/Safari : Partager puis « Sur l\'écran d\'accueil ».');
