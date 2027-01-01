@@ -71,14 +71,19 @@ async function refreshNotifications() {
     const d = await api('/api/notifications');
     const b = document.getElementById('notif-badge');
     if (b) { b.textContent = d.unread; b.style.display = d.unread ? 'block' : 'none'; }
-    if (d.unread > lastUnread && lastUnread !== 0 && d.notifications[0]) toast(d.notifications[0].text);
+    if (d.unread > lastUnread && d.notifications[0]) { toast(d.notifications[0].text); if (window.Notification && Notification.permission === 'granted') { try { new Notification('CONNEXIA', { body: d.notifications[0].text }); } catch (e) {} } }
     lastUnread = d.unread;
   } catch (e) {}
 }
 setInterval(refreshNotifications, 30000);
+async function enablePhoneNotifications() {
+  if (!window.Notification) { toast('Ton navigateur ne permet pas les alertes.'); return; }
+  const r = await Notification.requestPermission();
+  toast(r === 'granted' ? 'Alertes activées.' : 'Alertes refusées, tu verras quand même la cloche rouge.');
+}
 async function showNotifications() {
   const d = await api('/api/notifications');
-  app.innerHTML = `<h1>Notifications</h1>` + (d.notifications.length
+  app.innerHTML = `<h1>Notifications</h1><div class="card"><p class="muted">Active les alertes pour être prévenu sur ton téléphone quand quelqu'un t'écrit.</p><button class="btn" onclick="enablePhoneNotifications()">Activer les alertes sur mon téléphone</button></div>` + (d.notifications.length
     ? d.notifications.map(n => `<div class="card" style="${n.read ? '' : 'border-left:4px solid #ea580c'}"><p>${esc(n.text)}</p><p class="muted small">${new Date(n.createdAt).toLocaleString('fr-FR')}</p></div>`).join('')
     : '<div class="empty"><h3>Aucune notification</h3><p class="muted">Quand quelqu\'un t\'écrit ou t\'invite, ça apparaîtra ici.</p></div>');
   await post('/api/notifications/read'); lastUnread = 0; refreshNotifications();
