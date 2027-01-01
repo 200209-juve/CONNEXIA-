@@ -479,6 +479,12 @@ async function unlockAdmin() {
     adminUnlockedNow = true; showAdmin();
   } catch (e) { toast(e.message); }
 }
+async function resetUserPassword(userId, name) {
+  const pw = prompt('Nouveau mot de passe temporaire pour ' + name + ' (6 caractères minimum). Tu le lui enverras sur WhatsApp, il le changera après.');
+  if (!pw) return;
+  try { await post('/api/admin/users/reset-password', { userId, password: pw }); toast('Mot de passe changé pour ' + name + '. Envoie-le-lui sur WhatsApp.'); }
+  catch (e) { toast(e.message); }
+}
 async function showAdmin() {
   const lock = await api('/api/admin/lock-status');
   if (!adminUnlockedNow || !lock.unlocked) return showAdminLock(lock.pinSet);
@@ -491,7 +497,7 @@ async function showAdmin() {
     <h2>Annonces en attente (${d.pending.length})</h2>
     ${d.pending.length ? d.pending.map(l => `<div class="card"><h3>${esc(l.title)}</h3><p class="muted small">${TYPE_LABEL[l.type]} · ${esc(l.city)} · ${money(l.price)} · par ${esc(l.ownerName || '')}</p><p>${esc(l.description)}</p>
       <div class="actions"><button onclick="decide('${l.id}',true)">Valider</button><button onclick="decide('${l.id}',false)">Refuser</button></div></div>`).join('') : '<p class="muted">Rien en attente. </p>'}
-    <h2>Utilisateurs</h2>${d.users.map(u => `<div class="card row">${avatar(u)}<div class="grow"><strong>${esc(u.firstName)} ${esc(u.lastName)}</strong><div class="muted small">${esc(u.phone)} · ${esc(u.city)}</div></div></div>`).join('')}
+    <h2>Utilisateurs</h2>${d.users.map(u => `<div class="card row">${avatar(u)}<div class="grow"><strong>${esc(u.firstName)} ${esc(u.lastName)}</strong><div class="muted small">${esc(u.phone)} · ${esc(u.city)}</div></div><button class="btn ghost small-btn" onclick="resetUserPassword('${u.id}','${esc(u.firstName)}')">Mot de passe oublié</button></div>`).join('')}
     <h2>Tickets récents</h2>${d.tickets.length ? d.tickets.map(t => `<div class="card"><strong>${esc(t.listingTitle)}</strong><div class="muted small">${esc(t.code)} · ${money(t.price)} · commission ${money(t.commission)} · organisateur ${money(t.organizerAmount)} · ${t.used ? 'utilisé' : t.status}</div></div>`).join('') : '<p class="muted">Aucun ticket pour le moment.</p>'}`;
 }
 async function decide(listingId, approve) { await post('/api/admin/listings/decide', { listingId, approve }); toast(approve ? 'Annonce validée ' : 'Annonce refusée'); showAdmin(); }

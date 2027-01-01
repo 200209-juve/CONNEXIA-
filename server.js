@@ -442,6 +442,14 @@ async function api(req, res, url) {
         totals: (() => { const paid = state.tickets.filter(t => ['paid', 'test_paid'].includes(t.status)); return { users: state.users.length, listings: state.listings.length, tickets: state.tickets.length, sales: paid.reduce((s, t) => s + t.price, 0), commission: paid.reduce((s, t) => s + t.commission, 0), organizerDue: paid.reduce((s, t) => s + t.organizerAmount, 0), paidTickets: paid.length }; })()
       });
     }
+    if (p === '/api/admin/users/reset-password' && req.method === 'POST') {
+      const u = state.users.find(x => x.id === clean(body.userId, 40));
+      const pw = String(body.password || '');
+      if (!u) return json(res, 404, { error: 'Utilisateur introuvable.' });
+      if (pw.length < 6) return json(res, 400, { error: 'Mot de passe : 6 caractères minimum.' });
+      u.password = hashPassword(pw); save();
+      return json(res, 200, { ok: true });
+    }
     if (p === '/api/admin/listings/decide' && req.method === 'POST') {
       const l = state.listings.find(x => x.id === clean(body.listingId, 60));
       if (!l) return json(res, 404, { error: 'Annonce introuvable.' });
