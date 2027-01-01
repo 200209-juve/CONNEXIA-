@@ -70,3 +70,12 @@ video.scanner{width:100%;border-radius:14px;background:#000}
 .chat-icon.recording{background:#fee2e2;color:var(--red)}
 .chat-send{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--orange,#f97316);border:0;color:#fff;cursor:pointer;padding:0}
 .chat-send svg{width:22px;height:22px}
+
+.day-sep{align-self:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:12px;color:var(--muted);margin:8px 0 2px;text-transform:capitalize}
+.msg-meta{display:block;text-align:right;font-size:11px;opacity:.75;margin-top:3px}
+.ticks{font-weight:700;letter-spacing:-2px}
+.ticks.read{color:#38bdf8}
+.bubble.mine .ticks{color:#e9d5ff}.bubble.mine .ticks.read{color:#7dd3fc}
+.rec-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:45;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap}
+#mic-btn{touch-action:none;user-select:none;-webkit-user-select:none}
+#mic-btn.recording{background:#fee2e2;color:var(--red);transform:scale(1.25)}

@@ -423,22 +423,33 @@ async function showConversations() {
   app.innerHTML = `<h1>Mes messages</h1>${conversations.length ? conversations.map(c => `<div class="card row" onclick="openChat('${c.user.id}')" style="cursor:pointer">${avatar(c.user)}<div class="grow"><strong>${esc(c.user.firstName)} ${esc(c.user.lastName)}</strong><div class="muted small">${esc(c.preview)}</div></div></div>`).join('')
     : `<div class="empty"><h3>Aucune discussion</h3><p class="muted">Ajoute des amis, puis écris-leur ici.</p><button class="btn" onclick="showFriends()">Trouver des amis</button></div>`}`;
 }
-let chatWith = null, recorder = null, recordChunks = [];
+let chatWith = null, recorder = null, recordChunks = [], chatTimer = null;
+function msgTime(ts) { return new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+function dayLabel(ts) { const d = new Date(ts), now = new Date(); const same = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  if (same(d, now)) return "Aujourd'hui"; const y = new Date(now); y.setDate(now.getDate()-1); if (same(d, y)) return 'Hier';
+  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function ticks(m) { if (m.fromId !== ME.id) return ''; if (m.status === 'read') return '<span class="ticks read">✓✓</span>'; if (m.status === 'delivered') return '<span class="ticks">✓✓</span>'; return '<span class="ticks">✓</span>'; }
+function chatHtml(messages) { let lastDay = ''; return messages.map(m => { const day = dayLabel(m.createdAt); const sep = day !== lastDay ? `<div class="day-sep">${day}</div>` : ''; lastDay = day;
+  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}<span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
 async function openChat(userId) {
   if (needLogin()) return;
   chatWith = userId;
-  const { messages, user } = await api('/api/messages/' + userId);
+  const { messages, user, online } = await api('/api/messages/' + userId);
   app.innerHTML = `<button class="btn ghost small-btn" onclick="showConversations()">← Messages</button>
-    <div class="row" style="margin-top:12px">${avatar(user)}<h2 style="margin:0">${esc(user.firstName)} ${esc(user.lastName)}</h2></div>
-    <div class="chat">${messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? `<audio controls src="${m.audio}"></audio>` : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}</div>`).join('') || '<p class="muted center">Dis bonjour </p>'}</div>
+    <div class="row" style="margin-top:12px">${avatar(user)}<div><h2 style="margin:0">${esc(user.firstName)} ${esc(user.lastName)}</h2><div class="muted small">${online ? 'En ligne' : ''}</div></div></div>
+    <div class="chat" id="chat-box">${messages.length ? chatHtml(messages) : '<p class="muted center">Dis bonjour</p>'}</div>
     <div class="chat-composer">
       <label class="chat-icon" title="Photo">${ICON.camera}<input type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
       <label class="chat-icon" title="Fichier PDF ou document">${ICON.clip}<input type="file" accept=".pdf,.doc,.docx,.txt" hidden onchange="sendFile(this)"></label>
       <input type="text" id="msg-text" placeholder="Écris ton message…" onkeydown="if(event.key==='Enter')sendText()">
-      <button class="chat-icon" id="mic-btn" onclick="toggleRecord()" title="Message vocal">${ICON.mic}</button>
+      <button class="chat-icon" id="mic-btn" title="Maintiens pour enregistrer un vocal">${ICON.mic}</button><div id="rec-hint" class="rec-hint" hidden>Glisse vers le haut pour verrouiller · relâche pour envoyer</div>
       <button class="chat-send" onclick="sendText()" title="Envoyer">${ICON.send}</button>
     </div>`;
   window.scrollTo(0, document.body.scrollHeight);
+  bindMic();
+  clearInterval(chatTimer);
+  chatTimer = setInterval(async () => { if (!document.getElementById('chat-box') || chatWith !== userId) { clearInterval(chatTimer); return; }
+    try { const r = await api('/api/messages/' + userId); const box = document.getElementById('chat-box'); if (box) box.innerHTML = r.messages.length ? chatHtml(r.messages) : '<p class="muted center">Dis bonjour</p>'; } catch (e) {} }, 5000);
 }
 async function sendText() { const text = v('msg-text'); if (!text) return; await post('/api/messages/' + chatWith, { text }); openChat(chatWith); }
 async function sendFile(input) {
@@ -450,23 +461,38 @@ async function sendFile(input) {
   } catch (e) { toast(e.message); }
 }
 async function sendPhoto(input) { try { const photo = await readPhoto(input.files[0]); await post('/api/messages/' + chatWith, { photo }); openChat(chatWith); } catch (e) { toast(e.message); } }
-async function toggleRecord() {
+let recLocked = false, recStartY = 0, recCancelled = false;
+async function startRecord() {
   const btn = document.getElementById('mic-btn');
-  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recorder = new MediaRecorder(stream); recordChunks = [];
-    recorder.ondataavailable = e => recordChunks.push(e.data);
+    const mime = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); recordChunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) recordChunks.push(e.data); };
     recorder.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop()); btn.classList.remove('recording');
+      stream.getTracks().forEach(t => t.stop());
+      if (btn) btn.classList.remove('recording');
+      const hint = document.getElementById('rec-hint'); if (hint) hint.hidden = true;
+      if (recCancelled) { toast('Vocal annulé.'); return; }
       const blob = new Blob(recordChunks, { type: recorder.mimeType || 'audio/webm' });
+      if (!blob.size) return toast('Vocal trop court, maintiens le micro.');
       if (blob.size > 1500000) return toast('Vocal trop long, réessaie plus court.');
       const reader = new FileReader();
-      reader.onload = async () => { await post('/api/messages/' + chatWith, { audio: reader.result }); openChat(chatWith); };
+      reader.onload = async () => { try { await post('/api/messages/' + chatWith, { audio: reader.result }); openChat(chatWith); } catch (e) { toast(e.message); } };
       reader.readAsDataURL(blob);
     };
-    recorder.start(); btn.classList.add('recording'); toast('Enregistrement… touche le micro pour envoyer');
-  } catch (e) { toast('Micro refusé. Autorise le micro pour envoyer un vocal.'); }
+    recorder.start(250);
+    if (btn) btn.classList.add('recording');
+    const hint = document.getElementById('rec-hint'); if (hint) { hint.hidden = false; hint.textContent = 'Glisse vers le haut pour verrouiller · relâche pour envoyer'; }
+  } catch (e) { toast('Micro refusé. Autorise le micro dans Chrome pour envoyer un vocal.'); }
+}
+function bindMic() {
+  const btn = document.getElementById('mic-btn'); if (!btn) return;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); recLocked = false; recCancelled = false; recStartY = e.clientY; btn.setPointerCapture(e.pointerId); startRecord(); });
+  btn.addEventListener('pointermove', e => { if (!recorder || recorder.state !== 'recording') return;
+    if (recStartY - e.clientY > 70 && !recLocked) { recLocked = true; const hint = document.getElementById('rec-hint'); if (hint) hint.textContent = 'Verrouillé : touche le micro pour envoyer'; toast('Vocal verrouillé, parle tranquillement.'); } });
+  btn.addEventListener('pointerup', () => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); else if (recLocked) { recLocked = false; if (recorder && recorder.state === 'recording') recorder.stop(); } });
+  btn.addEventListener('pointercancel', () => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); });
 }
 
 /* Tickets + scanner */
