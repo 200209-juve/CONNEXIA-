@@ -774,9 +774,12 @@ async function showAdmin() {
     <h2>Annonces en attente (${d.pending.length})</h2>
     ${d.pending.length ? d.pending.map(l => `<div class="card"><h3>${esc(l.title)}</h3><p class="muted small">${TYPE_LABEL[l.type]} · ${esc(l.city)} · ${money(l.price)} · par ${esc(l.ownerName || '')}</p><p>${esc(l.description)}</p>
       <div class="actions"><button onclick="decide('${l.id}',true)">Valider</button><button onclick="decide('${l.id}',false)">Refuser</button></div></div>`).join('') : '<p class="muted">Rien en attente. </p>'}
-    <h2>Utilisateurs</h2>${d.users.map(u => `<div class="card row">${avatar(u)}<div class="grow"><strong>${esc(u.firstName)} ${esc(u.lastName)}</strong><div class="muted small">${esc(u.phone)} · ${esc(u.city)}</div></div><button class="btn ghost small-btn" onclick="resetUserPassword('${u.id}','${esc(u.firstName)}')">Mot de passe oublié</button></div>`).join('')}
+    <h2>Utilisateurs</h2><div class="composer" style="margin-bottom:10px"><input type="text" id="admin-user-q" placeholder="Rechercher un utilisateur par nom ou numéro…" oninput="filterAdminUsers(this.value)"></div><div id="admin-users">${d.users.map(u => `<div class="card row admin-user" data-search="${esc((u.firstName + ' ' + u.lastName + ' ' + u.phone).toLowerCase())}">${avatar(u)}<div class="grow"><strong>${esc(u.firstName)} ${esc(u.lastName)}</strong><div class="muted small">${esc(u.phone)} · ${esc(u.city)}</div></div><button class="btn ghost small-btn" onclick="resetUserPassword('${u.id}','${esc(u.firstName)}')">Mot de passe oublié</button></div>`).join('')}</div><p class="muted" id="admin-users-empty" hidden>Aucun utilisateur trouvé.</p>
     <h2>Tickets récents</h2>${d.tickets.length ? d.tickets.map(t => `<div class="card"><strong>${esc(t.listingTitle)}</strong><div class="muted small">${esc(t.code)} · ${money(t.price)} · commission ${money(t.commission)} · organisateur ${money(t.organizerAmount)} · ${t.used ? 'utilisé' : t.status}</div></div>`).join('') : '<p class="muted">Aucun ticket pour le moment.</p>'}`;
 }
+function filterAdminUsers(q) { q = q.trim().toLowerCase(); let visible = 0;
+  document.querySelectorAll('.admin-user').forEach(el => { const show = !q || el.dataset.search.includes(q); el.style.display = show ? '' : 'none'; if (show) visible++; });
+  const empty = document.getElementById('admin-users-empty'); if (empty) empty.hidden = visible > 0; }
 async function decide(listingId, approve) { await post('/api/admin/listings/decide', { listingId, approve }); toast(approve ? 'Annonce validée ' : 'Annonce refusée'); showAdmin(); }
 
 /* Installation PWA */
