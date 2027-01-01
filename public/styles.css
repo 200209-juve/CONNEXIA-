@@ -61,3 +61,12 @@ video.scanner{width:100%;border-radius:14px;background:#000}
 
 #install-banner{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;z-index:60;display:flex;gap:10px;align-items:center;background:#fff;color:var(--ink);border:1px solid #ead9ff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(43,16,85,.25)}
 #install-banner .banner-close{background:transparent;color:var(--ink);font-size:22px;padding:4px 8px}
+
+.chat{padding-bottom:84px}
+.chat-composer{position:fixed;left:0;right:0;bottom:64px;z-index:40;display:flex;gap:6px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.chat-composer input[type=text]{flex:1;min-width:0;margin:0;border-radius:999px;background:#f5f0ff;border:1px solid var(--line);padding:12px 16px}
+.chat-icon{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--violet);cursor:pointer;padding:0}
+.chat-icon svg{width:24px;height:24px}
+.chat-icon.recording{background:#fee2e2;color:var(--red)}
+.chat-send{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--orange,#f97316);border:0;color:#fff;cursor:pointer;padding:0}
+.chat-send svg{width:22px;height:22px}
