@@ -7,7 +7,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const money = n => (n || 0).toLocaleString('fr-FR') + ' FCFA';
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
 async function api(path, opts) {
-  const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json', 'x-admin-unlock': localStorage.getItem('connexia_admin_token') || '' }, ...opts });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || 'Erreur, réessaie.');
   return data;
@@ -336,8 +336,45 @@ async function doScan(code) {
   }
 }
 
-/* Admin */
+/* Admin : verrou empreinte / code PIN */
+async function fingerprintUnlock() {
+  const credId = localStorage.getItem('connexia_admin_cred');
+  if (!credId || !window.PublicKeyCredential) return false;
+  try {
+    const idBytes = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
+    await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ id: idBytes, type: 'public-key' }], userVerification: 'required', timeout: 60000 } });
+    return !!localStorage.getItem('connexia_admin_token');
+  } catch (e) { return false; }
+}
+async function enableFingerprint() {
+  try {
+    const cred = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'CONNEXIA' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'admin', displayName: 'Admin CONNEXIA' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
+    localStorage.setItem('connexia_admin_cred', btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+    toast('Empreinte activée ✅');
+  } catch (e) { toast('Empreinte non activée sur cet appareil, le code PIN reste actif.'); }
+}
+async function showAdminLock(pinSet) {
+  app.innerHTML = `<div class="card center"><div style="font-size:48px">🔒</div><h1>Espace admin verrouillé</h1>
+    <p class="muted">${pinSet ? 'Entre ton code PIN ou utilise ton empreinte.' : 'Crée ton code PIN admin (4 à 8 chiffres). Retiens-le bien.'}</p>
+    <input id="admin-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Code PIN" style="text-align:center;font-size:22px;letter-spacing:6px">
+    <div class="actions" style="justify-content:center;margin-top:12px"><button onclick="unlockAdmin()">🔓 Déverrouiller</button>
+    ${localStorage.getItem('connexia_admin_cred') ? '<button onclick="unlockAdminFingerprint()">👆 Empreinte</button>' : ''}</div></div>`;
+}
+async function unlockAdminFingerprint() { if (await fingerprintUnlock()) showAdmin(); else toast('Empreinte refusée, entre ton code PIN.'); }
+async function unlockAdmin() {
+  try {
+    const r = await post('/api/admin/unlock', { pin: document.getElementById('admin-pin').value.trim() });
+    localStorage.setItem('connexia_admin_token', r.token);
+    if (window.PublicKeyCredential && !localStorage.getItem('connexia_admin_cred')) { await enableFingerprint(); }
+    showAdmin();
+  } catch (e) { toast(e.message); }
+}
 async function showAdmin() {
+  const lock = await api('/api/admin/lock-status');
+  if (!lock.unlocked) {
+    if (lock.pinSet && localStorage.getItem('connexia_admin_cred') && await fingerprintUnlock()) { /* empreinte ok mais jeton expiré : PIN demandé */ }
+    return showAdminLock(lock.pinSet);
+  }
   const d = await api('/api/admin/overview');
   app.innerHTML = `<h1>🛡️ Admin</h1>
     <div class="card"><p><strong>${d.totals.users}</strong> utilisateurs · <strong>${d.totals.listings}</strong> annonces · <strong>${d.totals.tickets}</strong> tickets · Commission totale : <strong>${money(d.totals.commission)}</strong></p></div>

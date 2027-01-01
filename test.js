@@ -12,12 +12,14 @@ const dataFile = path.join(os.tmpdir(), 'connexia-test-' + Date.now() + '.json')
 let passed = 0, failed = 0;
 function check(name, cond) { if (cond) { passed++; console.log('✅', name); } else { failed++; console.log('❌', name); } }
 function client() {
-  let cookie = '';
-  return async (method, p, body) => {
-    const r = await fetch(BASE + p, { method, headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: body ? JSON.stringify(body) : undefined });
+  let cookie = '', unlock = '';
+  const fn = async (method, p, body) => {
+    const r = await fetch(BASE + p, { method, headers: { 'Content-Type': 'application/json', Cookie: cookie, 'x-admin-unlock': unlock }, body: body ? JSON.stringify(body) : undefined });
     const set = r.headers.get('set-cookie'); if (set) cookie = set.split(';')[0];
     return { status: r.status, data: await r.json().catch(() => ({})) };
   };
+  fn.setUnlock = t => { unlock = t; };
+  return fn;
 }
 (async () => {
   const server = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT, DATA_FILE: dataFile, ADMIN_PHONE: '+22900000001', ADMIN_PASSWORD: 'admin-test-123' }, stdio: 'pipe' });
@@ -48,6 +50,11 @@ function client() {
     r = await admin('POST', '/api/login', { phone: '+22900000001', password: 'admin-test-123' });
     check('Connexion admin (variables env)', r.status === 200 && r.data.user.isAdmin === true);
     const adminId = r.data.user.id;
+    r = await admin('GET', '/api/admin/overview');
+    check('Admin verrouillé sans PIN', r.status === 423);
+    r = await admin('POST', '/api/admin/unlock', { pin: '1234' });
+    check('Création PIN admin + déverrouillage', r.status === 200 && !!r.data.token);
+    admin.setUnlock(r.data.token);
     r = await admin('GET', '/api/admin/overview');
     check('Admin voit l\'annonce en attente', r.data.pending.length === 1);
     r = await admin('POST', '/api/admin/listings/decide', { listingId, approve: true });

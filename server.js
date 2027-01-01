@@ -402,9 +402,23 @@ async function api(req, res, url) {
     return json(res, 200, { ok: true });
   }
 
-  /* Admin */
+  /* Admin : verrou PIN (empreinte côté téléphone en raccourci) */
   if (p.startsWith('/api/admin/')) {
     if (!me || !me.isAdmin) return json(res, 403, { error: 'Réservé à l\'admin.' });
+    state.adminUnlocks = state.adminUnlocks || {};
+    const unlockToken = req.headers['x-admin-unlock'] || '';
+    const unlocked = unlockToken && state.adminUnlocks[unlockToken] > Date.now();
+    if (p === '/api/admin/lock-status') return json(res, 200, { pinSet: !!state.adminPinHash, unlocked: !!unlocked });
+    if (p === '/api/admin/unlock' && req.method === 'POST') {
+      const pin = clean(body.pin, 12);
+      if (!/^\d{4,8}$/.test(pin)) return json(res, 400, { error: 'Code PIN : 4 à 8 chiffres.' });
+      if (!state.adminPinHash) { state.adminPinHash = hashPassword(pin); }
+      else if (!checkPassword(pin, state.adminPinHash)) return json(res, 403, { error: 'Code PIN incorrect.' });
+      const token = crypto.randomBytes(24).toString('hex');
+      state.adminUnlocks[token] = Date.now() + 12 * 60 * 60 * 1000; save();
+      return json(res, 200, { ok: true, token });
+    }
+    if (!unlocked) return json(res, 423, { error: 'Espace admin verrouillé.' });
     if (p === '/api/admin/overview') {
       return json(res, 200, {
         pending: state.listings.filter(l => l.status === 'pending'),
