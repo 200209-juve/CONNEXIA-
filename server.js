@@ -415,9 +415,25 @@ async function api(req, res, url) {
     const fileName = clean(body.fileName, 80);
     if (photo === null || audio === null || file === null) return json(res, 400, { error: 'Fichier invalide ou trop lourd (2 Mo maximum).' });
     if (!text && !photo && !audio && !file) return json(res, 400, { error: 'Message vide.' });
-    const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', file: file || '', fileName: file ? fileName : '', createdAt: Date.now() };
+    const replySrc = body.replyTo ? state.messages.find(m => m.id === body.replyTo) : null;
+    const msg = { id: id(), fromId: me.id, toId: other, text, photo: photo || '', audio: audio || '', file: file || '', fileName: file ? fileName : '', createdAt: Date.now(),
+      replyTo: replySrc ? { id: replySrc.id, text: replySrc.text || (replySrc.photo ? 'Photo' : replySrc.audio ? 'Vocal' : 'Fichier'), fromId: replySrc.fromId } : null,
+      forwarded: !!body.forwarded };
     state.messages.push(msg); notify(other, me.firstName + ' ' + me.lastName + ' t\'a envoyé un message.', 'message'); save();
     return json(res, 201, { message: msg });
+  }
+
+  const msgOne = p.match(/^\/api\/messages\/one\/([a-z0-9-]+)$/);
+  if (msgOne && (req.method === 'PATCH' || req.method === 'DELETE')) {
+    if (need()) return;
+    const m = state.messages.find(x => x.id === msgOne[1]);
+    if (!m) return json(res, 404, { error: 'Message introuvable.' });
+    if (m.fromId !== me.id) return json(res, 403, { error: 'Tu peux seulement modifier ou supprimer tes propres messages.' });
+    if (req.method === 'DELETE') { m.deleted = true; m.text = ''; m.photo = ''; m.audio = ''; m.file = ''; save(); return json(res, 200, { ok: true }); }
+    if (!m.text || m.deleted) return json(res, 400, { error: 'Seuls les messages texte peuvent être modifiés.' });
+    if (Date.now() - m.createdAt > 15 * 60 * 1000) return json(res, 400, { error: 'Trop tard : on peut modifier un message pendant 15 minutes seulement.' });
+    const text = clean(body.text, 1000); if (!text) return json(res, 400, { error: 'Message vide.' });
+    m.text = text; m.edited = true; save(); return json(res, 200, { ok: true });
   }
 
   /* Tickets */

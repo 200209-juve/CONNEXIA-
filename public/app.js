@@ -441,14 +441,51 @@ function playVoice(btn) { const a = btn.parentElement.querySelector('audio'); if
 function voiceProgress(a) { const w = a.parentElement.querySelector('.voice-wave'); const t = a.parentElement.querySelector('.voice-time'); if (t) t.textContent = fmtDur(a.currentTime); if (w && a.duration) { const n = Math.floor(a.currentTime / a.duration * w.children.length); [...w.children].forEach((b, i) => b.classList.toggle('played', i <= n)); } }
 function ticks(m) { if (m.fromId !== ME.id) return ''; if (m.status === 'read') return '<span class="ticks read">✓✓</span>'; if (m.status === 'delivered') return '<span class="ticks">✓✓</span>'; return '<span class="ticks">✓</span>'; }
 function chatHtml(messages) { let lastDay = ''; return messages.map(m => { const day = dayLabel(m.createdAt); const sep = day !== lastDay ? `<div class="day-sep">${day}</div>` : ''; lastDay = day;
-  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}">${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}<span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
+  return sep + `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}" data-mid="${m.id}">${m.deleted ? '<em class="muted">Ce message a été supprimé</em>' : `${m.forwarded ? '<div class="fwd">Transféré</div>' : ''}${m.replyTo ? `<div class="quote">${esc(m.replyTo.text)}</div>` : ''}${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}${m.file ? `<a href="${m.file}" download="${esc(m.fileName || 'fichier')}" style="display:block;font-weight:700">Télécharger : ${esc(m.fileName || 'fichier')}</a>` : ''}${m.edited ? '<span class="edited">modifié</span>' : ''}`}<button class="msg-menu-btn" onclick="msgMenu('${m.id}')" aria-label="Options du message">⌄</button><span class="msg-meta">${msgTime(m.createdAt)} ${ticks(m)}</span></div>`; }).join(''); }
+let chatMessages = [], replyToMsg = null;
+function msgMenu(mid) { const m = chatMessages.find(x => x.id === mid); if (!m || m.deleted) return;
+  const mine = m.fromId === ME.id; const canEdit = mine && m.text && Date.now() - m.createdAt < 15*60*1000;
+  let sheet = document.getElementById('msg-sheet'); if (sheet) sheet.remove();
+  sheet = document.createElement('div'); sheet.id = 'msg-sheet'; sheet.className = 'sheet-wrap';
+  sheet.innerHTML = `<div class="sheet" onclick="event.stopPropagation()">
+    <button onclick="replyMsg('${m.id}')">Répondre</button>
+    ${m.text ? `<button onclick="copyMsg('${m.id}')">Copier</button>` : ''}
+    <button onclick="forwardMsg('${m.id}')">Transférer</button>
+    ${m.text ? `<button onclick="shareMsg('${m.id}')">Partager</button>` : ''}
+    ${canEdit ? `<button onclick="editMsg('${m.id}')">Modifier</button>` : ''}
+    ${mine ? `<button class="danger" onclick="deleteMsg('${m.id}')">Supprimer</button>` : ''}
+    <button onclick="closeSheet()">Annuler</button></div>`;
+  sheet.onclick = closeSheet; document.body.appendChild(sheet); }
+function closeSheet() { const s = document.getElementById('msg-sheet'); if (s) s.remove(); }
+function replyMsg(mid) { closeSheet(); replyToMsg = chatMessages.find(x => x.id === mid); const bar = document.getElementById('reply-bar');
+  if (bar && replyToMsg) { bar.hidden = false; bar.querySelector('span').textContent = replyToMsg.text || (replyToMsg.photo ? 'Photo' : replyToMsg.audio ? 'Vocal' : 'Fichier'); }
+  const input = document.getElementById('msg-text'); if (input) input.focus(); }
+function cancelReply() { replyToMsg = null; const bar = document.getElementById('reply-bar'); if (bar) bar.hidden = true; }
+async function copyMsg(mid) { closeSheet(); const m = chatMessages.find(x => x.id === mid); try { await navigator.clipboard.writeText(m.text); toast('Message copié.'); } catch (e) { toast('Copie impossible sur ce téléphone.'); } }
+async function shareMsg(mid) { closeSheet(); const m = chatMessages.find(x => x.id === mid);
+  if (navigator.share) { try { await navigator.share({ text: m.text }); } catch (e) {} }
+  else window.open('https://wa.me/?text=' + encodeURIComponent(m.text), '_blank'); }
+async function editMsg(mid) { closeSheet(); const m = chatMessages.find(x => x.id === mid); const text = prompt('Modifier ton message :', m.text); if (!text || text === m.text) return;
+  try { await api('/api/messages/one/' + mid, { method: 'PATCH', body: JSON.stringify({ text }) }); openChat(chatWith); } catch (e) { toast(e.message); } }
+async function deleteMsg(mid) { closeSheet(); if (!confirm('Supprimer ce message pour tout le monde ?')) return;
+  try { await api('/api/messages/one/' + mid, { method: 'DELETE' }); openChat(chatWith); } catch (e) { toast(e.message); } }
+async function forwardMsg(mid) { const m = chatMessages.find(x => x.id === mid);
+  try { const { conversations } = await api('/api/messages/conversations');
+    const sheet = document.getElementById('msg-sheet'); if (!sheet) return;
+    sheet.querySelector('.sheet').innerHTML = '<div class="sheet-title">Transférer à…</div>' +
+      (conversations.length ? conversations.map(c => `<button onclick="doForward('${mid}','${c.user.id}')">${esc(c.user.firstName)} ${esc(c.user.lastName)}</button>`).join('') : '<div class="sheet-title">Aucune discussion pour le moment.</div>') +
+      '<button onclick="closeSheet()">Annuler</button>';
+  } catch (e) { toast(e.message); } }
+async function doForward(mid, toId) { closeSheet(); const m = chatMessages.find(x => x.id === mid);
+  try { await post('/api/messages/' + toId, { text: m.text || '', photo: m.photo || '', audio: m.audio || '', file: m.file || '', fileName: m.fileName || '', forwarded: true }); toast('Message transféré.'); } catch (e) { toast(e.message); } }
 async function openChat(userId) {
   if (needLogin()) return;
   chatWith = userId;
-  const { messages, user, online } = await api('/api/messages/' + userId);
+  const { messages, user, online } = await api('/api/messages/' + userId); chatMessages = messages; replyToMsg = null;
   app.innerHTML = `<button class="btn ghost small-btn" onclick="showConversations()">← Messages</button>
     <div class="row" style="margin-top:12px">${avatar(user)}<div><h2 style="margin:0">${esc(user.firstName)} ${esc(user.lastName)}</h2><div class="muted small">${online ? 'En ligne' : ''}</div></div></div>
     <div class="chat" id="chat-box">${messages.length ? chatHtml(messages) : '<p class="muted center">Dis bonjour</p>'}</div>
+    <div id="reply-bar" class="reply-bar" hidden><span></span><button onclick="cancelReply()" aria-label="Annuler la réponse">✕</button></div>
     <div class="chat-composer">
       <label class="chat-icon" title="Photo">${ICON.camera}<input type="file" accept="image/*" hidden onchange="sendPhoto(this)"></label>
       <label class="chat-icon" title="Fichier PDF ou document">${ICON.clip}<input type="file" accept=".pdf,.doc,.docx,.txt" hidden onchange="sendFile(this)"></label>
@@ -468,9 +505,9 @@ async function openChat(userId) {
   bindMic();
   clearInterval(chatTimer);
   chatTimer = setInterval(async () => { if (!document.getElementById('chat-box') || chatWith !== userId) { clearInterval(chatTimer); return; }
-    try { const r = await api('/api/messages/' + userId); const box = document.getElementById('chat-box'); if (box) box.innerHTML = r.messages.length ? chatHtml(r.messages) : '<p class="muted center">Dis bonjour</p>'; } catch (e) {} }, 5000);
+    try { const r = await api('/api/messages/' + userId); chatMessages = r.messages; const box = document.getElementById('chat-box'); if (box && !document.getElementById('msg-sheet')) box.innerHTML = r.messages.length ? chatHtml(r.messages) : '<p class="muted center">Dis bonjour</p>'; } catch (e) {} }, 5000);
 }
-async function sendText() { const text = v('msg-text'); if (!text) return; await post('/api/messages/' + chatWith, { text }); openChat(chatWith); }
+async function sendText() { const text = v('msg-text'); if (!text) return; await post('/api/messages/' + chatWith, { text, replyTo: replyToMsg ? replyToMsg.id : null }); replyToMsg = null; openChat(chatWith); }
 async function sendFile(input) {
   const f = input.files[0]; if (!f) return;
   if (f.size > 1800000) { toast('Fichier trop lourd, 2 Mo maximum.'); return; }
