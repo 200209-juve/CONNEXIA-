@@ -318,10 +318,10 @@ function showProfileEdit() {
     <label>Ville</label><select id="e-city">${cityOptions(ME.city)}</select>
     <input id="e-photo" type="file" accept="image/*" style="display:none" onchange="previewProfilePhoto(this)">
     <button class="btn block" onclick="doProfile()">Enregistrer</button></div>
-    <div class="card"><h3>Changer mon mot de passe</h3>
+    ${ME.mustChangePassword ? `<div class="card"><h3>Choisis ton nouveau mot de passe</h3><p class="muted">Tu te connectes avec un code temporaire donné par l'admin. Choisis maintenant ton propre mot de passe.</p>` : '<div style="display:none"><div class="card"><h3>Changer mon mot de passe</h3>'}
     <label>Mot de passe actuel</label><input id="pw-current" type="password" autocomplete="current-password">
     <label>Nouveau mot de passe</label><input id="pw-next" type="password" autocomplete="new-password" placeholder="6 caractères minimum">
-    <button class="btn block" onclick="doChangePassword()">Changer mon mot de passe</button></div>`;
+    <button class="btn block" onclick="doChangePassword()">Changer mon mot de passe</button></div>${ME.mustChangePassword ? '' : '</div>'}`;
 }
 async function previewProfilePhoto(input) {
   const file = input.files[0]; if (!file) return;
@@ -330,7 +330,7 @@ async function previewProfilePhoto(input) {
   toast('Nouvelle photo prête, touche Enregistrer ');
 }
 async function doChangePassword() {
-  try { await post('/api/profile/password', { current: v('pw-current'), next: v('pw-next') }); toast('Mot de passe changé.'); showProfileEdit(); }
+  try { await post('/api/profile/password', { current: v('pw-current'), next: v('pw-next') }); toast('Mot de passe changé.'); ME.mustChangePassword = false; go('account'); }
   catch (e) { toast(e.message); }
 }
 async function doProfile() {
