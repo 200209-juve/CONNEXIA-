@@ -368,6 +368,7 @@ async function showAccount() {
     <button class="menu-entry" onclick="showMyTickets()"><span class="menu-icon">${ICON.ticket}</span>Mes tickets</button>
     ${scanner.enabled ? `<button class="menu-entry" onclick="showScanner()"><span class="menu-icon">${ICON.camera}</span>Scanner les tickets de ma publication</button>` : ''}
     ${ME.isAdmin ? `<button class="menu-entry" onclick="enterAdmin()"><span class="menu-icon">${ICON.shield}</span>Admin (Loïc)</button>` : ''}
+    <button class="menu-entry" onclick="toggleBasic()"><span class="menu-icon">${ICON.phone}</span>Mode basique (économise les données) : ${localStorage.getItem('connexia_basic') ? 'activé' : 'désactivé'}</button>
     <button class="menu-entry" onclick="doLogout()"><span class="menu-icon">${ICON.logout}</span>Se déconnecter</button>`;
 }
 function showProfileEdit() {
@@ -783,3 +784,30 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
   renderTop(); go('home');
   if (location.search.includes('paiement=retour')) toast('Retour du paiement : vérifie tes tickets dans Compte → Mes tickets.');
 })();
+
+/* Mode basique : texte seulement, économise les données, session de 30 minutes */
+let basicTimer = null;
+function applyBasic() {
+  const on = !!localStorage.getItem('connexia_basic');
+  document.body.classList.toggle('basic', on);
+  let bar = document.getElementById('basic-bar');
+  if (on && !bar) { bar = document.createElement('div'); bar.id = 'basic-bar'; bar.textContent = 'Mode basique : texte seulement, tu économises tes données.'; document.body.appendChild(bar); }
+  if (!on && bar) bar.remove();
+  clearTimeout(basicTimer);
+  if (on) basicTimer = setTimeout(basicPause, 30 * 60 * 1000);
+}
+function toggleBasic() {
+  if (localStorage.getItem('connexia_basic')) { localStorage.removeItem('connexia_basic'); toast('Mode basique désactivé, photos de retour.'); }
+  else { localStorage.setItem('connexia_basic', '1'); toast('Mode basique activé : texte seulement pendant 30 minutes.'); }
+  applyBasic(); showAccount();
+}
+function basicPause() {
+  let o = document.getElementById('basic-pause'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'basic-pause'; o.className = 'call-overlay';
+  o.innerHTML = `<div class="call-name">Session basique terminée</div><div class="call-status">Tu as utilisé CONNEXIA en mode basique pendant 30 minutes.<br>Reconnecte-toi en mode basique pour continuer, ou passe en mode normal avec les photos.</div>
+    <div class="call-actions"><button class="call-accept" onclick="basicResume()">Continuer en mode basique</button><button class="call-end" style="background:#fff;color:#6d28d9" onclick="basicNormal()">Mode normal</button></div>`;
+  document.body.appendChild(o);
+}
+function basicResume() { const o = document.getElementById('basic-pause'); if (o) o.remove(); applyBasic(); toast('Nouvelle session basique de 30 minutes.'); }
+function basicNormal() { localStorage.removeItem('connexia_basic'); const o = document.getElementById('basic-pause'); if (o) o.remove(); applyBasic(); location.reload(); }
+applyBasic();
