@@ -582,6 +582,7 @@ function showInstallBanner() {
   const b = document.createElement('div'); b.id = 'install-banner';
   b.innerHTML = '<div class="grow"><strong>Installe CONNEXIA</strong><div class="small">Sur ton écran d\'accueil, comme une vraie application.</div></div><button onclick="installApp()">Installer</button><button class="banner-close" onclick="closeInstallBanner()" aria-label="Fermer">×</button>';
   document.body.appendChild(b);
+  setTimeout(() => { const el = document.getElementById('install-banner'); if (el) el.remove(); }, 5000);
 }
 function closeInstallBanner() { sessionStorage.setItem('connexia_install_closed','1'); const b=document.getElementById('install-banner'); if(b)b.remove(); }
 setTimeout(showInstallBanner, 1200);
