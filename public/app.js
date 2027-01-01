@@ -448,6 +448,14 @@ async function openChat(userId) {
       <label class="chat-icon" title="Fichier PDF ou document">${ICON.clip}<input type="file" accept=".pdf,.doc,.docx,.txt" hidden onchange="sendFile(this)"></label>
       <input type="text" id="msg-text" placeholder="Écris ton message…" onkeydown="if(event.key==='Enter')sendText()">
       <button class="chat-icon" id="mic-btn" title="Maintiens pour enregistrer un vocal">${ICON.mic}</button><div id="rec-hint" class="rec-hint" hidden>Glisse vers le haut pour verrouiller · relâche pour envoyer</div>
+    <div id="rec-panel" class="rec-panel" hidden>
+      <div class="rec-top"><span id="rec-time">0:00</span><div id="rec-wave" class="rec-wave"></div></div>
+      <div class="rec-actions">
+        <button class="rec-trash" onclick="cancelRecord()" title="Supprimer le vocal">🗑</button>
+        <button class="rec-pause" id="rec-pause" onclick="pauseRecord()">❚❚&nbsp; Pause</button>
+        <button class="rec-send" onclick="sendRecord()" title="Envoyer le vocal">${ICON.send}</button>
+      </div>
+    </div>
       <button class="chat-send" onclick="sendText()" title="Envoyer">${ICON.send}</button>
     </div>`;
   window.scrollTo(0, document.body.scrollHeight);
@@ -466,7 +474,14 @@ async function sendFile(input) {
   } catch (e) { toast(e.message); }
 }
 async function sendPhoto(input) { try { const photo = await readPhoto(input.files[0]); await post('/api/messages/' + chatWith, { photo }); openChat(chatWith); } catch (e) { toast(e.message); } }
-let recLocked = false, recStartY = 0, recCancelled = false;
+let recLocked = false, recStartY = 0, recCancelled = false, recTimer = null, recSeconds = 0, recPaused = false, recAnim = null;
+function showRecPanel(show) { const p = document.getElementById('rec-panel'); if (p) p.hidden = !show; const h = document.getElementById('rec-hint'); if (h && show) h.hidden = true;
+  if (show) { const w = document.getElementById('rec-wave'); if (w) w.innerHTML = ''; const t = document.getElementById('rec-time'); if (t) t.textContent = '0:00'; const b = document.getElementById('rec-pause'); if (b) b.innerHTML = '❚❚&nbsp; Pause'; } }
+function pauseRecord() { if (!recorder) return; const b = document.getElementById('rec-pause');
+  if (recorder.state === 'recording') { recorder.pause(); recPaused = true; if (b) b.innerHTML = '▶&nbsp; Reprendre'; }
+  else if (recorder.state === 'paused') { recorder.resume(); recPaused = false; if (b) b.innerHTML = '❚❚&nbsp; Pause'; } }
+function cancelRecord() { recCancelled = true; recLocked = false; if (recorder && recorder.state !== 'inactive') recorder.stop(); showRecPanel(false); }
+function sendRecord() { recCancelled = false; recLocked = false; if (recorder && recorder.state !== 'inactive') recorder.stop(); showRecPanel(false); }
 async function startRecord() {
   const btn = document.getElementById('mic-btn');
   try {
@@ -475,7 +490,7 @@ async function startRecord() {
     recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); recordChunks = [];
     recorder.ondataavailable = e => { if (e.data.size) recordChunks.push(e.data); };
     recorder.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop());
+      stream.getTracks().forEach(t => t.stop()); clearInterval(recTimer); cancelAnimationFrame(recAnim); showRecPanel(false);
       if (btn) btn.classList.remove('recording');
       const hint = document.getElementById('rec-hint'); if (hint) hint.hidden = true;
       if (recCancelled) { toast('Vocal annulé.'); return; }
@@ -487,6 +502,17 @@ async function startRecord() {
       reader.readAsDataURL(blob);
     };
     recorder.start(250);
+    recSeconds = 0; recPaused = false;
+    clearInterval(recTimer);
+    recTimer = setInterval(() => { if (!recPaused) { recSeconds++; const t = document.getElementById('rec-time'); if (t) t.textContent = fmtDur(recSeconds); } }, 1000);
+    try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaStreamSource(stream); const an = ctx.createAnalyser(); an.fftSize = 64; src.connect(an);
+      const data = new Uint8Array(an.frequencyBinCount);
+      const draw = () => { const w = document.getElementById('rec-wave'); if (!w || !recorder || recorder.state === 'inactive') return; an.getByteFrequencyData(data);
+        const avg = data.reduce((a,b)=>a+b,0)/data.length; const bar = document.createElement('span'); bar.style.height = Math.max(4, Math.min(34, avg)) + 'px'; w.appendChild(bar);
+        while (w.children.length > 42) w.removeChild(w.firstChild);
+        recAnim = requestAnimationFrame(draw); };
+      draw();
+    } catch (e) {}
     if (btn) btn.classList.add('recording');
     const hint = document.getElementById('rec-hint'); if (hint) { hint.hidden = false; hint.textContent = 'Glisse vers le haut pour verrouiller · relâche pour envoyer'; }
   } catch (e) { toast('Micro refusé. Autorise le micro dans Chrome pour envoyer un vocal.'); }
@@ -495,7 +521,7 @@ function bindMic() {
   const btn = document.getElementById('mic-btn'); if (!btn) return;
   btn.addEventListener('pointerdown', e => { e.preventDefault(); recLocked = false; recCancelled = false; recStartY = e.clientY; btn.setPointerCapture(e.pointerId); startRecord(); });
   btn.addEventListener('pointermove', e => { if (!recorder || recorder.state !== 'recording') return;
-    if (recStartY - e.clientY > 70 && !recLocked) { recLocked = true; const hint = document.getElementById('rec-hint'); if (hint) hint.textContent = 'Verrouillé : touche le micro pour envoyer'; toast('Vocal verrouillé, parle tranquillement.'); } });
+    if (recStartY - e.clientY > 70 && !recLocked) { recLocked = true; showRecPanel(true); const hint = document.getElementById('rec-hint'); if (hint) hint.textContent = 'Verrouillé : touche le micro pour envoyer'; toast('Vocal verrouillé, parle tranquillement.'); } });
   btn.addEventListener('pointerup', () => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); else if (recLocked) { recLocked = false; if (recorder && recorder.state === 'recording') recorder.stop(); } });
   btn.addEventListener('pointercancel', () => { if (recorder && recorder.state === 'recording' && !recLocked) recorder.stop(); });
 }
