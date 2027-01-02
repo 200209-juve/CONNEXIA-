@@ -102,9 +102,6 @@ video.scanner{width:100%;border-radius:14px;background:#000}
 .rec-send{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:var(--orange,#f97316);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .rec-send svg{width:28px;height:28px}
 
-#loadbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--orange,#f97316);z-index:100;opacity:0;transition:width .3s ease,opacity .3s}
-#loadbar.on{opacity:1;width:75%;transition:width 2.5s cubic-bezier(.1,.8,.3,1)}
-#loadbar.done{width:100%;transition:width .25s ease}
 
 .bubble{position:relative}
 .msg-menu-btn{position:absolute;top:2px;right:4px;background:transparent;border:0;color:inherit;opacity:.55;font-size:15px;cursor:pointer;padding:2px 4px}
