@@ -7,9 +7,7 @@ const TYPE_ICON = { evenement: ICON.calendar, lieu: ICON.pin, produit: ICON.bag,
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => (n || 0).toLocaleString('fr-FR') + ' FCFA';
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
-let loadCount = 0;
-function loadBar(on) { let b = document.getElementById('loadbar'); if (!b) { b = document.createElement('div'); b.id = 'loadbar'; document.body.appendChild(b); }
-  if (on) { loadCount++; b.classList.add('on'); } else { loadCount = Math.max(0, loadCount - 1); if (!loadCount) { b.classList.add('done'); setTimeout(() => b.classList.remove('on','done'), 350); } } }
+function loadBar(on) {}
 async function api(path, opts) {
   loadBar(true);
   try {
