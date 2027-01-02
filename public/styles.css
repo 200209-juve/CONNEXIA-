@@ -138,3 +138,9 @@ body.basic .card img,body.basic .bubble img,body.basic .post-photo,body.basic .a
 .tag-chip{background:#f5f0ff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;display:flex;gap:6px;align-items:center}
 
 /* social v2 */
+
+.sheet-backdrop{position:fixed;inset:0;background:rgba(20,8,40,.55);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card,#fff);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sheet h3{margin:0 0 4px}
+.sheet-btn{display:block;text-align:center;padding:14px;border-radius:14px;background:#f3efff;color:#4c1d95;font-weight:700;cursor:pointer;border:0;font-size:16px}
+.sheet-btn.ghost{background:transparent;color:#666}

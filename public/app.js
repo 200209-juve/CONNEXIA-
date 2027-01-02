@@ -326,7 +326,7 @@ async function showGroup(listingId) {
   app.innerHTML = `<button class="btn ghost small-btn" onclick="showListing('${listingId}')">← Événement</button>
     <h1>Groupe : ${esc(g.title)}</h1><p class="muted">${g.members} membre(s) · discutez avant, pendant et après l'événement.</p>
     <div class="chat">${g.messages.map(m => `<div class="bubble ${m.fromId === ME.id ? 'mine' : ''}"><strong class="small">${esc(m.author.firstName)}</strong><br>${m.text ? esc(m.text) : ''}${m.photo ? `<img src="${m.photo}" alt="">` : ''}${m.audio ? voiceHtml(m) : ''}</div>`).join('') || '<p class="muted center">Sois le premier à écrire dans le groupe.</p>'}</div>
-    <div class="chat-composer"><label class="chat-icon" title="Photo">${ICON.camera}<input type="file" accept="image/*" hidden onchange="sendGroupPhoto(this,'${listingId}')"></label>
+    <div class="chat-composer"><button type="button" class="chat-icon" title="Photo" onclick="photoChoice('group','${listingId}')">${ICON.camera}</button>
     <input type="text" id="group-text" placeholder="Écris au groupe…" onkeydown="if(event.key==='Enter')sendGroupText('${listingId}')">
     <button class="chat-send" onclick="sendGroupText('${listingId}')" title="Envoyer">${ICON.send}</button></div>`;
   window.scrollTo(0, document.body.scrollHeight);
@@ -456,8 +456,24 @@ function dayLabel(ts) { const d = new Date(ts), now = new Date(); const same = (
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
 function voiceHtml(m) { const bars = Array.from({length: 28}, (_, i) => { const h = 6 + Math.abs(Math.sin((m.id.charCodeAt(i % m.id.length) + i * 7))) * 20; return `<span style="height:${h.toFixed(0)}px"></span>`; }).join('');
   return `<div class="voice"><button class="voice-play" onclick="playVoice(this)" aria-label="Écouter le vocal">▶</button><div class="voice-wave">${bars}</div><span class="voice-time">0:00</span><audio preload="metadata" src="${m.audio}" onloadedmetadata="this.parentElement.querySelector('.voice-time').textContent=fmtDur(this.duration)" ontimeupdate="voiceProgress(this)" onended="this.parentElement.querySelector('.voice-play').textContent='▶'"></audio></div>`; }
+function photoChoice(kind, listingId) {
+  const old = document.getElementById('photo-choice'); if (old) old.remove();
+  const handler = kind === 'group' ? `sendGroupPhoto(this,'${listingId}')` : 'sendPhoto(this)';
+  const accept = kind === 'group' ? 'image/*' : 'image/*,video/*';
+  const div = document.createElement('div'); div.id = 'photo-choice'; div.className = 'sheet-backdrop';
+  div.innerHTML = `<div class="sheet"><h3>Envoyer une photo</h3>
+    <label class="sheet-btn">Prendre une photo maintenant<input type="file" accept="image/*" capture="environment" hidden onchange="${handler};document.getElementById('photo-choice').remove()"></label>
+    <label class="sheet-btn">Choisir dans la galerie<input type="file" accept="${accept}" hidden onchange="${handler};document.getElementById('photo-choice').remove()"></label>
+    <button class="sheet-btn ghost" onclick="document.getElementById('photo-choice').remove()">Annuler</button></div>`;
+  div.onclick = e => { if (e.target === div) div.remove(); };
+  document.body.appendChild(div);
+}
 function fmtDur(d) { if (!isFinite(d)) return '0:00'; const s = Math.round(d); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
-function playVoice(btn) { const a = btn.parentElement.querySelector('audio'); if (a.paused) { document.querySelectorAll('audio').forEach(x => { if (x !== a) x.pause(); }); a.play(); btn.textContent = '❚❚'; } else { a.pause(); btn.textContent = '▶'; } }
+async function playVoice(btn) { const a = btn.parentElement.querySelector('audio');
+  if (!a.paused) { a.pause(); btn.textContent = '▶'; return; }
+  document.querySelectorAll('audio').forEach(x => { if (x !== a && !x.paused) { x.pause(); const b = x.parentElement.querySelector('.voice-play'); if (b) b.textContent = '▶'; } });
+  if (a.src.startsWith('data:')) { try { const blob = await (await fetch(a.src)).blob(); a.src = URL.createObjectURL(blob); } catch (e) {} }
+  try { await a.play(); btn.textContent = '❚❚'; } catch (e) { toast('Lecture impossible, réessaie.'); } }
 function voiceProgress(a) { const w = a.parentElement.querySelector('.voice-wave'); const t = a.parentElement.querySelector('.voice-time'); if (t) t.textContent = fmtDur(a.currentTime); if (w && a.duration) { const n = Math.floor(a.currentTime / a.duration * w.children.length); [...w.children].forEach((b, i) => b.classList.toggle('played', i <= n)); } }
 function ticks(m) { if (m.fromId !== ME.id) return ''; if (m.status === 'read') return '<span class="ticks read">✓✓</span>'; if (m.status === 'delivered') return '<span class="ticks">✓✓</span>'; return '<span class="ticks">✓</span>'; }
 function chatHtml(messages) { let lastDay = ''; return messages.map(m => { const day = dayLabel(m.createdAt); const sep = day !== lastDay ? `<div class="day-sep">${day}</div>` : ''; lastDay = day;
@@ -511,7 +527,7 @@ async function openChat(userId) {
     <div class="chat" id="chat-box">${messages.length ? chatHtml(messages) : '<p class="muted center">Dis bonjour</p>'}</div>
     <div id="reply-bar" class="reply-bar" hidden><span></span><button onclick="cancelReply()" aria-label="Annuler la réponse">✕</button></div>
     <div class="chat-composer">
-      <label class="chat-icon" title="Photo ou vidéo">${ICON.camera}<input type="file" accept="image/*,video/*" hidden onchange="sendPhoto(this)"></label>
+      <button type="button" class="chat-icon" title="Photo ou vidéo" onclick="photoChoice('chat')">${ICON.camera}</button>
       <label class="chat-icon" title="Fichier PDF ou document">${ICON.clip}<input type="file" accept=".pdf,.doc,.docx,.txt" hidden onchange="sendFile(this)"></label>
       <input type="text" id="msg-text" placeholder="Écris ton message…" onkeydown="if(event.key==='Enter')sendText()">
       <button class="chat-icon" id="mic-btn" title="Maintiens pour enregistrer un vocal">${ICON.mic}</button><div id="rec-hint" class="rec-hint" hidden>Glisse vers le haut pour verrouiller · relâche pour envoyer</div>
